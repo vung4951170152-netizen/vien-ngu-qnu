@@ -308,10 +308,9 @@
 // ============================================================================
 const EXAM_DEFAULT = {
   examName: 'Kỳ thi Cuối kỳ Học kỳ 1',
-  examDate: '2027-01-15' // Định dạng: Năm-Tháng-Ngày (YYYY-MM-DD)
+  examDate: '2027-01-15'
 };
 
-// Gắn link Google Drive, file PDF hoặc trang Mô phỏng Vật lý 1 tại đây
 const RESOURCE_LINKS = [
   { title: 'Kho Slide & Đề thi K49 (Drive)', url: '#', icon: 'folder-open' },
   { title: 'PDF Công thức Giải tích 1', url: '#', icon: 'file-text' },
@@ -397,7 +396,6 @@ function normalizeText(str) {
     .toLowerCase();
 }
 
-// Tự động chuyển đổi nếu file .js hoặc JSON lỡ dùng trường "chapters" thay cho "formulas"
 function normalizeSubjectData(raw) {
   const subj = { ...raw };
   if ((!Array.isArray(subj.formulas) || subj.formulas.length === 0) && Array.isArray(subj.chapters)) {
@@ -438,7 +436,7 @@ function normalizeSubjectData(raw) {
 }
 
 // ============================================================================
-// 3. QUẢN LÝ TRẠNG THÁI, LOCALSTORAGE & HỢP NHẤT DỮ LIỆU (.JS ƯU TIÊN HƠN JSON TẠM)
+// 3. QUẢN LÝ TRẠNG THÁI, LOCALSTORAGE & HỢP NHẤT DỮ LIỆU
 // ============================================================================
 const TEMP_SUBJECTS_KEY = 'vn_hub_temp_subjects_v1';
 const PERSONAL_KEY = 'vn_hub_personal_v1';
@@ -1226,14 +1224,15 @@ function downloadSubjectAsJS(subj) {
     quizzes: subj.quizzes || []
   };
 
+  const closeScriptTag = '<' + '/script>';
   const jsContent = [
     `// File dữ liệu môn học: ${cleanData.name} — Biên soạn: Viễn Ngư (Nguyễn Bền Vững)`,
     `// Cách dùng: Tải file này lên GitHub cùng thư mục với index.html`,
-    `// Sau đó thêm dòng sau vào thẻ <head> của index.html: <script src="${cleanData.id}.js?v=1"><\\/script>`,
+    `// Sau đó thêm dòng sau vào thẻ <head> của index.html: <script src="${cleanData.id}.js?v=1">${closeScriptTag}`,
     `window.ALL_SUBJECTS = window.ALL_SUBJECTS || [];`,
     `window.ALL_SUBJECTS.push(${JSON.stringify(cleanData, null, 2)});`,
     ``
-  ].join('\n').replace('<\\/script>', '</script>');
+  ].join('\n');
 
   const blob = new Blob([jsContent], { type: 'application/javascript;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -1275,7 +1274,7 @@ function resetTempData() {
 }
 
 // ============================================================================
-// 10. PHÍM TẮT (ESC ĐÓNG MODAL, SPACE/MŨI TÊN LẬT FLASHCARD) & KHỞI CHẠY
+// 10. PHÍM TẮT & KHỞI CHẠY
 // ============================================================================
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
