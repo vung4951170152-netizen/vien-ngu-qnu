@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viễn Ngư Study Hub | Nguyễn Bền Vững – Kỹ thuật Điện K49 QNU</title>
+  <meta name="description" content="Hệ thống học tập đa môn của Viễn Ngư (Nguyễn Bền Vững) - Ngành Kỹ thuật Điện K49, Trường Đại học Quy Nhơn." />
+  <meta property="og:title" content="Viễn Ngư Study Hub • Kỹ thuật Điện K49 QNU" />
+  <meta property="og:description" content="Tra cứu công thức, Flashcard 3D và Trắc nghiệm các môn học của Nguyễn Bền Vững." />
+
+  <!-- Favicon độc quyền của Viễn Ngư (Biển sâu + Tia sét Kỹ thuật Điện) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M35 12L21 34h11l-3 18 14-22H32l3-18z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+
+  <!-- 1. KHAI BÁO MẢNG TOÀN CỤC TRƯỚC KHI NẠP CÁC FILE MÔN HỌC (.JS) -->
+  <script>
+    window.ALL_SUBJECTS = window.ALL_SUBJECTS || [];
+  </script>
+
+  <!-- ======================================================================
+       KHU VỰC NẠP FILE MÔN HỌC (.JS) TỪ GITHUB
+       Mẹo chống cache GitHub Pages: Khi bạn vừa sửa nội dung file .js trên GitHub,
+       hãy tăng số ?v=1 thành ?v=2 để trình duyệt tải bản mới ngay lập tức.
+  ======================================================================= -->
+  <script src="giai-tich-1.js?v=1"></script>
+  <script src="vat-ly-1.js?v=1"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CDN & Auto-Render -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Backdrop cho Sidebar trên điện thoại -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <!-- SIDEBAR CHỌN MÔN HỌC -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Thương hiệu cá nhân Viễn Ngư -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-900 flex items-center justify-center font-extrabold text-sm text-amber-300 shadow-md ring-2 ring-sky-400/30">
+            VN
+          </div>
+          <div>
+            <h1 class="font-extrabold text-sm text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
+              <span>Viễn Ngư</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">K49</span>
+            </h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Nguyễn Bền Vững • KT Điện</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" aria-label="Đóng menu" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Nút thao tác dữ liệu -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2">
+        <button onclick="openJsonModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition-colors">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>+ Nạp môn (JSON)</span>
+        </button>
+        <button onclick="resetTempData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-colors">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Làm mới dữ liệu (Reset)</span>
+        </button>
+      </div>
+
+      <!-- Danh sách môn học -->
+      <div class="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        Danh sách môn học (<span id="subject-count">0</span>)
+      </div>
+      <nav id="subject-list" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5"></nav>
+
+      <!-- Liên kết Tài liệu PDF & Công cụ bên ngoài -->
+      <div class="px-3 py-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Tài liệu & Công cụ K49</div>
+        <div id="resource-links" class="space-y-1"></div>
+      </div>
+
+      <!-- Chú thích nguồn dữ liệu -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span>File <code>.js</code> gốc trên GitHub (Ưu tiên)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+          <span>Nạp tạm qua JSON (<code>localStorage</code>)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" aria-label="Mở danh sách môn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="active-subject-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">Đang tải...</h2>
+            <p id="active-subject-code" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openNoteModal()" title="Sổ tay ghi chú của Viễn Ngư" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors">
+            <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Ghi chú</span>
+          </button>
+          <button onclick="exportCurrentSubjectJS()" title="Tải xuống file .js để upload lên GitHub" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Xuất file .js</span>
+          </button>
+          <button onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto space-y-5 flex flex-col">
+
+        <!-- DẤU ẤN CÁ NHÂN VIỄN NGƯ: THẺ CHÀO MỪNG + POMODORO + ĐẾM NGƯỢC NGÀY THI -->
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-sky-900 text-white p-4 sm:p-5 shadow-lg">
+          <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-sky-400 p-0.5 shrink-0 shadow">
+                <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center font-extrabold text-base text-amber-300">
+                  VN
+                </div>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-sm sm:text-base text-white">Nguyễn Bền Vững</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-amber-300">
+                    <i data-lucide="fish" class="w-3 h-3"></i> Viễn Ngư
+                  </span>
+                  <span class="text-[11px] text-sky-200">• Kỹ thuật Điện K49 – ĐH Quy Nhơn</span>
+                </div>
+                <p class="text-xs text-sky-100/90 mt-1 font-medium">
+                  “Vượt sóng tri thức – Vững bước kỹ sư Điện tương lai ⚡🐟”
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button onclick="editExamDate()" title="Bấm để đổi ngày thi trên máy của bạn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-left transition-colors">
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                <div class="leading-tight">
+                  <div id="exam-label" class="text-[10px] text-sky-200">Kỳ thi sắp tới</div>
+                  <div id="exam-days-left" class="text-xs font-extrabold text-white">Còn -- ngày</div>
+                </div>
+              </button>
+
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">
+                <i data-lucide="timer" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                <span id="pomo-display" class="font-mono text-sm font-extrabold text-white min-w-[46px] text-center">25:00</span>
+                <button onclick="togglePomo()" id="pomo-toggle-btn" class="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold transition-colors">Học</button>
+                <button onclick="switchPomoMode()" title="Đổi chế độ 25p Học / 5p Nghỉ" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold">25/5</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mô tả môn học + Thanh chuyển 3 Tab -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <p id="active-subject-desc" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <span id="active-subject-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full"></span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="switchTab('formulas')" data-tab="formulas" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+              <i data-lucide="sigma" class="w-4 h-4"></i>
+              <span>Tra cứu công thức</span>
+            </button>
+            <button onclick="switchTab('flashcards')" data-tab="flashcards" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>Flashcard lật thẻ</span>
+            </button>
+            <button onclick="switchTab('quizzes')" data-tab="quizzes" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>Trắc nghiệm</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vùng nội dung của từng Tab -->
+        <div id="tab-content" class="flex-1"></div>
+
+        <!-- Footer Ký tên cá nhân -->
+        <footer class="pt-6 pb-2 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+          Biên soạn & vận hành trên GitHub Pages bởi <strong class="text-slate-700 dark:text-slate-200">Viễn Ngư (Nguyễn Bền Vững)</strong> • Kỹ thuật Điện K49 • Đại học Quy Nhơn.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL NẠP MÔN BẰNG MÃ JSON -->
+  <div id="json-modal" onclick="if(event.target===this) closeJsonModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">+ Nạp nhanh môn học mới (JSON)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Dán đoạn mã JSON môn học vào ô bên dưới để học thử và xuất ra file <code>.js</code>.</p>
+        </div>
+        <button onclick="closeJsonModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Lưu ý: Trong JSON, công thức LaTeX dùng 2 dấu gạch chéo (VD: <code>\\frac{a}{b}</code>).</span>
+          <button onclick="fillSampleJson()" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline">Chèn mẫu JSON chuẩn</button>
+        </div>
+
+        <textarea id="json-input" rows="11" spellcheck="false" placeholder='Dán mã JSON vào đây... Ví dụ: {"id": "mach-dien-1", "name": "Mạch điện 1", ...}' class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+
+        <div id="json-error" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 space-y-1"></div>
+      </div>
+
+      <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex flex-wrap items-center justify-end gap-2.5">
+        <button onclick="closeJsonModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700">Hủy</button>
+        <button onclick="importJsonSubject(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white">Nạp vào web ngay</button>
+        <button onclick="importJsonSubject(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Nạp & Xuất file .js</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GHI CHÚ NHANH CỦA VIỄN NGƯ -->
+  <div id="note-modal" onclick="if(event.target===this) closeNoteModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm flex items-center gap-2">
+          <i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i> Sổ tay ghi chú của Viễn Ngư
+        </h3>
+        <button onclick="closeNoteModal()" class="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2">
+        <textarea id="personal-note-input" rows="8" oninput="savePersonalNote(this.value)" placeholder="Ghi nhanh công thức hay quên, lịch thi, bài tập về nhà K49..." class="w-full p-3.5 rounded-xl bg-amber-50/70 dark:bg-slate-950 border border-amber-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+        <div class="flex justify-between text-[11px] text-slate-500">
+          <span>Ghi chú lưu riêng trên trình duyệt, không bị mất khi Reset môn tạm.</span>
+          <span id="note-saved-badge" class="text-emerald-600 dark:text-emerald-400 font-semibold">Đã lưu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Thông báo -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl">
+    <i data-lucide="info" class="w-4 h-4 text-sky-400 dark:text-sky-600"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+<script>
+// ============================================================================
+// 0. CẤU HÌNH NHANH CHO LỚP K49 (SỬA Ở ĐÂY ĐỂ MỌI NGƯỜI VÀO LINK ĐỀU THẤY)
+// ============================================================================
+const EXAM_DEFAULT = {
+  examName: 'Kỳ thi Cuối kỳ Học kỳ 1',
+  examDate: '2027-01-15' // Định dạng: Năm-Tháng-Ngày (YYYY-MM-DD)
+};
+
+// Gắn link Google Drive, file PDF hoặc trang Mô phỏng Vật lý 1 tại đây
+const RESOURCE_LINKS = [
+  { title: 'Kho Slide & Đề thi K49 (Drive)', url: '#', icon: 'folder-open' },
+  { title: 'PDF Công thức Giải tích 1', url: '#', icon: 'file-text' },
+  { title: 'Phòng thí nghiệm ảo Vật lý 1', url: '#', icon: 'flask-conical' }
+];
+
+// ============================================================================
+// 1. DỮ LIỆU MÔN MẪU MẶC ĐỊNH (CHỈ DÙNG KHI CHƯA CÓ FILE .JS NGOÀI NÀO)
+// ============================================================================
+if (window.ALL_SUBJECTS.length === 0) {
+  window.ALL_SUBJECTS.push({
+    id: 'vat-ly-1-mau',
+    name: 'Vật lý 1 (Môn mẫu)',
+    code: '1020162 • Dữ liệu mặc định',
+    description: 'Môn mẫu rút gọn để kiểm tra nhanh KaTeX, Flashcard 3D và Trắc nghiệm khi chưa nạp file .js ngoài.',
+    formulas: [
+      {
+        title: 'Nguyên lý I Nhiệt động lực học',
+        latex: '$$\\Delta U = A + Q, \\quad A = -\\int_{V_1}^{V_2} p\\,dV$$',
+        note: 'Theo giáo trình Lương Duyên Bình: $A$ là công hệ nhận, $Q$ là nhiệt hệ nhận.'
+      },
+      {
+        title: 'Định luật Ohm cho đoạn mạch có nguồn',
+        latex: '$$I_{AB} = \\frac{V_A - V_B + \\sum \\mathcal{E}}{R_{AB}}$$',
+        note: 'Trong đó $R_{AB} = \\sum (R + r)$ là tổng điện trở trên đoạn mạch.'
+      }
+    ],
+    flashcards: [
+      {
+        front: 'Hiệu suất cực đại của động cơ nhiệt Carnot hoạt động giữa $T_1$ và $T_2$?',
+        back: '$$\\eta_{\\max} = 1 - \\frac{T_2}{T_1}$$<br><span class="text-xs opacity-90">Lưu ý: $T_1, T_2$ bắt buộc tính theo độ Kelvin ($\\text{K}$).</span>'
+      },
+      {
+        front: 'Điều kiện để công suất mạch ngoài đạt cực đại ($P_{\\max}$) và giá trị của nó?',
+        back: 'Đạt được khi $R = r$. Khi đó:<br>$$P_{\\max} = \\frac{\\mathcal{E}^2}{4r}, \\quad H = 50\\%$$'
+      }
+    ],
+    quizzes: [
+      {
+        question: 'Theo Định lý Carnot, một động cơ nhiệt hoạt động giữa nguồn nóng $t_1 = 327^\\circ\\text{C}$ và nguồn lạnh $t_2 = 27^\\circ\\text{C}$ có hiệu suất cực đại là:',
+        options: ['$91{,}7\\%$', '$50\\%$', '$40\\%$', '$60\\%$'],
+        answer: 1,
+        explanation: 'Đổi sang Kelvin: $T_1 = 327 + 273 = 600\\text{ K}$, $T_2 = 27 + 273 = 300\\text{ K}$. Suy ra $\\eta = 1 - \\frac{300}{600} = 0{,}5 = 50\\%$.'
+      },
+      {
+        question: 'Nguồn điện có suất điện động $\\mathcal{E} = 12\\text{ V}$, điện trở trong $r = 2\\,\\Omega$ mắc với biến trở $R$. Công suất mạch ngoài cực đại bằng:',
+        options: ['$9\\text{ W}$', '$18\\text{ W}$', '$36\\text{ W}$', '$72\\text{ W}$'],
+        answer: 1,
+        explanation: 'Công suất cực đại khi $R = r = 2\\,\\Omega$: $P_{\\max} = \\frac{\\mathcal{E}^2}{4r} = \\frac{12^2}{4 \\times 2} = 18\\text{ W}$.'
+      }
+    ]
+  });
+}
+
+// ============================================================================
+// 2. HÀM RENDER CÔNG THỨC KATEX DÙNG CHUNG & CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU
+// ============================================================================
+function renderMath(target = document.body) {
+  if (!target) return;
+  if (typeof renderMathInElement === 'function') {
+    try {
+      renderMathInElement(target, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (err) {
+      console.warn('KaTeX render warning:', err);
+    }
+  } else {
+    setTimeout(() => renderMath(target), 60);
+  }
+}
+
+function normalizeText(str) {
+  return String(str ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
+// Tự động chuyển đổi nếu file .js hoặc JSON lỡ dùng trường "chapters" thay cho "formulas"
+function normalizeSubjectData(raw) {
+  const subj = { ...raw };
+  if ((!Array.isArray(subj.formulas) || subj.formulas.length === 0) && Array.isArray(subj.chapters)) {
+    const converted = [];
+    for (const ch of subj.chapters) {
+      if (!ch || typeof ch !== 'object') continue;
+      const chTitle = ch.title || ch.name || 'Chương';
+      if (Array.isArray(ch.formulas)) {
+        for (const item of ch.formulas) {
+          converted.push({
+            title: `[${chTitle}] ${item.title || ''}`.trim(),
+            latex: item.latex || '',
+            note: item.note || ''
+          });
+        }
+      } else if (Array.isArray(ch.sections)) {
+        for (const sec of ch.sections) {
+          converted.push({
+            title: `[${chTitle}] ${sec.title || ''}`.trim(),
+            latex: sec.content || sec.latex || '',
+            note: ch.summary || ''
+          });
+        }
+      } else {
+        converted.push({
+          title: chTitle,
+          latex: ch.latex || ch.content || ch.formula || ch.summary || '',
+          note: ch.note || ch.description || ''
+        });
+      }
+    }
+    subj.formulas = converted;
+  }
+  subj.formulas = Array.isArray(subj.formulas) ? subj.formulas : [];
+  subj.flashcards = Array.isArray(subj.flashcards) ? subj.flashcards : [];
+  subj.quizzes = Array.isArray(subj.quizzes) ? subj.quizzes : [];
+  return subj;
+}
+
+// ============================================================================
+// 3. QUẢN LÝ TRẠNG THÁI, LOCALSTORAGE & HỢP NHẤT DỮ LIỆU (.JS ƯU TIÊN HƠN JSON TẠM)
+// ============================================================================
+const TEMP_SUBJECTS_KEY = 'vn_hub_temp_subjects_v1';
+const PERSONAL_KEY = 'vn_hub_personal_v1';
+const THEME_KEY = 'vn_hub_theme_v1';
+
+let appState = {
+  subjects: [],
+  activeSubjectId: null,
+  activeTab: 'formulas',
+  formulaSearch: '',
+  fcIndex: 0,
+  fcFlipped: false,
+  quizActiveIndices: null,
+  quizAnswers: {},
+  quizSubmitted: false,
+  quizShowWrongOnly: false
+};
+
+function getTempSubjects() {
+  try {
+    const raw = localStorage.getItem(TEMP_SUBJECTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTempSubjects(arr) {
+  try {
+    localStorage.setItem(TEMP_SUBJECTS_KEY, JSON.stringify(arr));
+  } catch {
+    showToast('Không thể lưu vào localStorage (bộ nhớ trình duyệt đầy hoặc bị chặn).');
+  }
+}
+
+function rebuildSubjectsList() {
+  const map = new Map();
+  for (const raw of window.ALL_SUBJECTS) {
+    if (raw && raw.id) {
+      map.set(raw.id, { ...normalizeSubjectData(raw), _source: 'js' });
+    }
+  }
+  const tempList = getTempSubjects();
+  for (const raw of tempList) {
+    if (raw && raw.id && !map.has(raw.id)) {
+      map.set(raw.id, { ...normalizeSubjectData(raw), _source: 'local' });
+    }
+  }
+  appState.subjects = Array.from(map.values());
+  if (!appState.subjects.some(s => s.id === appState.activeSubjectId)) {
+    appState.activeSubjectId = appState.subjects[0]?.id || null;
+  }
+}
+
+function getActiveSubject() {
+  return appState.subjects.find(s => s.id === appState.activeSubjectId) || appState.subjects[0] || null;
+}
+
+// ============================================================================
+// 4. TIỆN ÍCH CÁ NHÂN VIỄN NGƯ & LIÊN KẾT TÀI LIỆU
+// ============================================================================
+let personalData = { note: '', examName: EXAM_DEFAULT.examName, examDate: EXAM_DEFAULT.examDate };
+let pomoMode = 25;
+let pomoSecs = 25 * 60;
+let pomoRunning = false;
+let pomoTimer = null;
+
+function loadPersonalData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PERSONAL_KEY) || '{}');
+    personalData = { ...personalData, ...saved };
+  } catch {}
+  updateExamCountdown();
+  const noteEl = document.getElementById('personal-note-input');
+  if (noteEl) noteEl.value = personalData.note || '';
+}
+
+function savePersonalData() {
+  try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(personalData)); } catch {}
+}
+
+function updateExamCountdown() {
+  const lbl = document.getElementById('exam-label');
+  const daysEl = document.getElementById('exam-days-left');
+  if (!lbl || !daysEl) return;
+  lbl.textContent = personalData.examName || 'Kỳ thi sắp tới';
+  const target = new Date(personalData.examDate + 'T07:30:00').getTime();
+  const diffDays = Math.max(0, Math.ceil((target - Date.now()) / 86400000));
+  daysEl.textContent = diffDays === 0 ? 'Hôm nay thi!' : `Còn ${diffDays} ngày`;
+}
+
+function editExamDate() {
+  const name = prompt('Tên kỳ thi của bạn:', personalData.examName);
+  if (name === null) return;
+  const dateStr = prompt('Nhập ngày thi (Năm-Tháng-Ngày, VD: 2027-01-15):', personalData.examDate);
+  if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
+    personalData.examName = name.trim() || 'Kỳ thi sắp tới';
+    personalData.examDate = dateStr.trim();
+    savePersonalData();
+    updateExamCountdown();
+    showToast('Đã cập nhật lịch đếm ngược trên máy của bạn!');
+  } else if (dateStr !== null) {
+    showToast('Sai định dạng ngày! Hãy nhập theo mẫu YYYY-MM-DD.');
+  }
+}
+
+function renderResourceLinks() {
+  const box = document.getElementById('resource-links');
+  if (!box) return;
+  box.innerHTML = RESOURCE_LINKS.map(r => `
+    <a href="${escapeHtml(r.url)}" ${r.url !== '#' ? 'target="_blank"' : `onclick="event.preventDefault(); showToast('Hãy thay dấu # trong RESOURCE_LINKS bằng link thật trên GitHub!')"`}
+      class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      <i data-lucide="${escapeHtml(r.icon)}" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0"></i>
+      <span class="truncate">${escapeHtml(r.title)}</span>
+    </a>
+  `).join('');
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = 660;
+    osc.connect(ctx.destination); osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 280);
+  } catch {}
+}
+
+function updatePomoDisplay() {
+  const m = String(Math.floor(pomoSecs / 60)).padStart(2, '0');
+  const s = String(pomoSecs % 60).padStart(2, '0');
+  const el = document.getElementById('pomo-display');
+  if (el) el.textContent = `${m}:${s}`;
+}
+
+function togglePomo() {
+  pomoRunning = !pomoRunning;
+  const btn = document.getElementById('pomo-toggle-btn');
+  if (btn) btn.textContent = pomoRunning ? 'Dừng' : 'Học';
+  if (pomoRunning) {
+    pomoTimer = setInterval(() => {
+      pomoSecs--;
+      updatePomoDisplay();
+      if (pomoSecs <= 0) {
+        pomoRunning = false;
+        clearInterval(pomoTimer);
+        if (btn) btn.textContent = 'Học';
+        playChime();
+        showToast(pomoMode === 25 ? 'Xong 25 phút! Viễn Ngư nghỉ 5 phút nhé.' : 'Hết giờ nghỉ, quay lại học thôi!');
+      }
+    }, 1000);
+  } else {
+    clearInterval(pomoTimer);
+  }
+}
+
+function switchPomoMode() {
+  pomoRunning = false;
+  clearInterval(pomoTimer);
+  pomoMode = pomoMode === 25 ? 5 : 25;
+  pomoSecs = pomoMode * 60;
+  const btn = document.getElementById('pomo-toggle-btn');
+  if (btn) btn.textContent = pomoMode === 25 ? 'Học' : 'Nghỉ';
+  updatePomoDisplay();
+}
+
+function openNoteModal() {
+  document.getElementById('personal-note-input').value = personalData.note || '';
+  document.getElementById('note-modal').classList.remove('hidden');
+  document.getElementById('note-modal').classList.add('flex');
+}
+
+function closeNoteModal() {
+  document.getElementById('note-modal').classList.add('hidden');
+  document.getElementById('note-modal').classList.remove('flex');
+}
+
+function savePersonalNote(val) {
+  personalData.note = val;
+  savePersonalData();
+  const badge = document.getElementById('note-saved-badge');
+  badge.textContent = 'Đang lưu...';
+  clearTimeout(window._nt);
+  window._nt = setTimeout(() => { badge.textContent = 'Đã lưu ✓'; }, 400);
+}
+
+// ============================================================================
+// 5. GIAO DIỆN & ĐIỀU HƯỚNG
+// ============================================================================
+function applyTheme() {
+  const isDark = localStorage.getItem(THEME_KEY) === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+function toggleSidebar(open) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  sb.classList.toggle('-translate-x-full', !open);
+  bd.classList.toggle('hidden', !open);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.remove('hidden');
+  t.classList.add('flex');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    t.classList.add('hidden');
+    t.classList.remove('flex');
+  }, 2600);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderSidebar() {
+  document.getElementById('subject-count').textContent = appState.subjects.length;
+  const listEl = document.getElementById('subject-list');
+
+  listEl.innerHTML = appState.subjects.map(s => {
+    const active = s.id === appState.activeSubjectId;
+    const isLocal = s._source === 'local';
+    return `
+      <div class="group flex items-center gap-1">
+        <button onclick="selectSubject('${escapeHtml(s.id)}')" class="flex-1 text-left px-3 py-2.5 rounded-xl text-sm transition-all flex items-center justify-between gap-2 ${
+          active
+            ? 'bg-sky-600 text-white font-bold shadow-sm shadow-sky-500/20'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
+        }">
+          <span class="truncate">${escapeHtml(s.name)}</span>
+          <span title="${isLocal ? 'Nạp tạm từ JSON' : 'Từ file .js trên GitHub'}" class="w-2 h-2 rounded-full shrink-0 ${
+            isLocal ? 'bg-amber-400' : (active ? 'bg-emerald-300' : 'bg-emerald-500')
+          }"></span>
+        </button>
+        ${isLocal ? `
+          <button onclick="deleteTempSubject('${escapeHtml(s.id)}')" title="Xóa môn tạm này" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function selectSubject(id) {
+  appState.activeSubjectId = id;
+  appState.formulaSearch = '';
+  appState.fcIndex = 0;
+  appState.fcFlipped = false;
+  appState.quizActiveIndices = null;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+
+  toggleSidebar(false);
+  renderWorkspace();
+}
+
+function switchTab(tab) {
+  appState.activeTab = tab;
+  renderTabButtons();
+  renderTabContent();
+}
+
+function renderTabButtons() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === appState.activeTab;
+    btn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+      active
+        ? 'bg-sky-600 text-white shadow-sm'
+        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+    }`;
+  });
+}
+
+function renderWorkspace() {
+  renderSidebar();
+  renderResourceLinks();
+  const subj = getActiveSubject();
+  if (!subj) return;
+
+  document.getElementById('active-subject-title').textContent = subj.name;
+  document.getElementById('active-subject-code').textContent = subj.code || `ID: ${subj.id}`;
+  document.getElementById('active-subject-desc').textContent = subj.description || 'Chưa có mô tả học phần.';
+
+  const badge = document.getElementById('active-subject-badge');
+  if (subj._source === 'local') {
+    badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+    badge.textContent = 'Đang lưu tạm (JSON) • Nhấn "Xuất file .js" để lên GitHub';
+  } else {
+    badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+    badge.textContent = 'Dữ liệu chuẩn (.js)';
+  }
+
+  renderTabButtons();
+  renderTabContent();
+  lucide.createIcons();
+}
+
+function renderTabContent() {
+  const container = document.getElementById('tab-content');
+  const subj = getActiveSubject();
+  if (!subj) return;
+
+  if (appState.activeTab === 'formulas') renderFormulasTab(container, subj);
+  else if (appState.activeTab === 'flashcards') renderFlashcardsTab(container, subj);
+  else if (appState.activeTab === 'quizzes') renderQuizzesTab(container, subj);
+
+  lucide.createIcons();
+  renderMath(container);
+}
+
+// ============================================================================
+// 6. TAB 1: TRA CỨU CÔNG THỨC (TÌM KIẾM TIẾNG VIỆT KHÔNG DẤU)
+// ============================================================================
+function renderFormulasTab(container, subj) {
+  const list = subj.formulas || [];
+  container.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" value="${escapeHtml(appState.formulaSearch)}" oninput="appState.formulaSearch=this.value; updateFormulaGrid()" placeholder="Tìm không dấu thoải mái (VD: dao ham, carnot, kirchhoff)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Hiển thị: <span id="formula-match-count">${list.length}</span> / ${list.length} mục
+        </div>
+      </div>
+      <div id="formula-grid" class="grid md:grid-cols-2 gap-4"></div>
+    </div>
+  `;
+  updateFormulaGrid();
+}
+
+function updateFormulaGrid() {
+  const subj = getActiveSubject();
+  const grid = document.getElementById('formula-grid');
+  if (!subj || !grid) return;
+
+  const list = subj.formulas || [];
+  const nq = normalizeText(appState.formulaSearch.trim());
+  const filtered = !nq ? list : list.filter(f =>
+    normalizeText(f.title).includes(nq) ||
+    normalizeText(f.note).includes(nq) ||
+    normalizeText(f.latex).includes(nq)
+  );
+
+  const countEl = document.getElementById('formula-match-count');
+  if (countEl) countEl.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">Không tìm thấy công thức nào phù hợp với "${escapeHtml(appState.formulaSearch)}".</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(f => `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-3">
+      <div class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(f.title)}</div>
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/70 text-center overflow-x-auto">
+        ${f.latex || ''}
+      </div>
+      ${f.note ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${f.note}</p>` : ''}
+    </div>
+  `).join('');
+
+  renderMath(grid);
+}
+
+// ============================================================================
+// 7. TAB 2: FLASHCARD LẬT THẺ
+// ============================================================================
+function renderFlashcardsTab(container, subj) {
+  const cards = subj.flashcards || [];
+  if (cards.length === 0) {
+    container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">Môn học này chưa có thẻ Flashcard nào.</div>`;
+    return;
+  }
+
+  const safeIdx = ((appState.fcIndex % cards.length) + cards.length) % cards.length;
+  appState.fcIndex = safeIdx;
+  const card = cards[safeIdx];
+
+  container.innerHTML = `
+    <div id="flashcard-container" class="max-w-xl mx-auto space-y-5">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>Thẻ <strong>${safeIdx + 1}</strong> / ${cards.length}</span>
+        <span>Bấm vào thẻ (hoặc Space) để lật mặt sau</span>
+      </div>
+
+      <div onclick="flipCard()" class="perspective-1000 cursor-pointer h-64 sm:h-72 w-full select-none">
+        <div id="fc-inner" class="relative w-full h-full transform-style-3d ${appState.fcFlipped ? 'rotate-y-180' : ''}">
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl border-2 border-sky-200 dark:border-sky-900 shadow-md p-6 flex flex-col items-center justify-center text-center overflow-y-auto">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-3">Mặt trước • Câu hỏi / Khái niệm</span>
+            <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${card.front || ''}</div>
+          </div>
+
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-sky-600 to-blue-800 text-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-center text-center overflow-y-auto">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-200 mb-3">Mặt sau • Đáp án / Công thức</span>
+            <div class="text-base sm:text-lg font-semibold leading-relaxed max-w-full overflow-x-auto">${card.back || ''}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="prevFlashcard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-sky-500">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Thẻ trước
+        </button>
+        <button onclick="flipCard()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">
+          Lật thẻ
+        </button>
+        <button onclick="nextFlashcard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-sky-500">
+          Thẻ sau <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function flipCard() {
+  appState.fcFlipped = !appState.fcFlipped;
+  const inner = document.getElementById('fc-inner');
+  if (inner) inner.classList.toggle('rotate-y-180', appState.fcFlipped);
+  renderMath(document.getElementById('flashcard-container'));
+}
+
+function prevFlashcard() {
+  appState.fcIndex--;
+  appState.fcFlipped = false;
+  renderTabContent();
+}
+
+function nextFlashcard() {
+  appState.fcIndex++;
+  appState.fcFlipped = false;
+  renderTabContent();
+}
+
+// ============================================================================
+// 8. TAB 3: TRẮC NGHIỆM (XÁO TRỘN CÂU HỎI + LỌC & LÀM LẠI CÂU SAI)
+// ============================================================================
+function getActiveQuizIndices(subj) {
+  const quizzes = subj.quizzes || [];
+  if (Array.isArray(appState.quizActiveIndices)) {
+    return appState.quizActiveIndices.filter(i => i >= 0 && i < quizzes.length);
+  }
+  return quizzes.map((_, i) => i);
+}
+
+function renderQuizzesTab(container, subj) {
+  const quizzes = subj.quizzes || [];
+  if (quizzes.length === 0) {
+    container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">Môn học này chưa có câu hỏi trắc nghiệm nào.</div>`;
+    return;
+  }
+
+  const activeIndices = getActiveQuizIndices(subj);
+  const wrongIndices = activeIndices.filter(qIdx => appState.quizAnswers[qIdx] !== quizzes[qIdx].answer);
+  const displayIndices = (appState.quizSubmitted && appState.quizShowWrongOnly) ? wrongIndices : activeIndices;
+
+  let topBarHtml = `
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+        Đang làm <strong>${activeIndices.length}</strong> / ${quizzes.length} câu hỏi
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="shuffleQuizzes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-950/40 dark:hover:text-sky-300 text-xs font-semibold transition-colors">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Xáo trộn câu hỏi
+        </button>
+        ${activeIndices.length < quizzes.length ? `
+          <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200">Hiện đủ ${quizzes.length} câu</button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  let scoreHtml = '';
+  if (appState.quizSubmitted) {
+    const correctCount = activeIndices.length - wrongIndices.length;
+    const score10 = activeIndices.length ? ((correctCount / activeIndices.length) * 10).toFixed(1) : '0.0';
+    const pct = activeIndices.length ? Math.round((correctCount / activeIndices.length) * 100) : 0;
+
+    scoreHtml = `
+      <div class="p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Kết quả chấm điểm tự động</div>
+            <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              ${score10} / 10 điểm
+              <span class="text-sm font-semibold text-slate-500 dark:text-slate-300">(Đúng ${correctCount}/${activeIndices.length} • Sai ${wrongIndices.length} • ${pct}%)</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${wrongIndices.length > 0 ? `
+              <button onclick="retryWrongQuizzes()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Làm lại ${wrongIndices.length} câu sai</button>
+            ` : ''}
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Làm lại từ đầu</button>
+          </div>
+        </div>
+
+        ${wrongIndices.length > 0 ? `
+          <div class="flex gap-2 pt-2 border-t border-sky-200/70 dark:border-sky-800/70 text-xs">
+            <button onclick="appState.quizShowWrongOnly=false; renderTabContent()" class="px-3 py-1 rounded-lg font-semibold ${!appState.quizShowWrongOnly ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">Xem tất cả (${activeIndices.length})</button>
+            <button onclick="appState.quizShowWrongOnly=true; renderTabContent()" class="px-3 py-1 rounded-lg font-semibold ${appState.quizShowWrongOnly ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400'}">Chỉ xem câu sai (${wrongIndices.length})</button>
+          </div>
+        ` : `<div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Tuyệt vời! Bạn đã trả lời đúng 100% số câu hỏi. 🎉</div>`}
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div id="quiz-container" class="space-y-4">
+      ${topBarHtml}
+      ${scoreHtml}
+      ${displayIndices.map((qIdx, orderIdx) => {
+        const q = quizzes[qIdx];
+        const picked = appState.quizAnswers[qIdx];
+        const showResult = appState.quizSubmitted;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="font-semibold text-sm text-slate-900 dark:text-white leading-relaxed">
+              <span class="text-sky-600 dark:text-sky-400 font-bold">Câu ${orderIdx + 1}:</span> ${q.question || ''}
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${(q.options || []).map((opt, oIdx) => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+                if (showResult) {
+                  if (oIdx === q.answer) {
+                    cls = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+                  } else if (oIdx === picked && oIdx !== q.answer) {
+                    cls = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
+                  }
+                } else if (oIdx === picked) {
+                  cls = 'bg-sky-50 dark:bg-sky-900/40 border-sky-500 font-semibold';
+                }
+                return `
+                  <button data-qidx="${qIdx}" onclick="selectQuizOption(${qIdx}, ${oIdx})" class="w-full text-left p-3 rounded-xl text-sm border transition-all ${cls}">
+                    <span class="font-bold mr-1">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${showResult ? `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                <strong class="text-emerald-600 dark:text-emerald-400">Giải thích chi tiết:</strong> ${q.explanation || 'Đáp án đúng là ' + String.fromCharCode(65 + (q.answer || 0)) + '.'}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+
+      ${!appState.quizSubmitted ? `
+        <div class="pt-2 text-center">
+          <button onclick="submitQuiz()" class="px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition-all">
+            Nộp bài & Chấm điểm
+          </button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function selectQuizOption(qIdx, oIdx) {
+  if (appState.quizSubmitted) return;
+  appState.quizAnswers[qIdx] = oIdx;
+  document.querySelectorAll(`[data-qidx="${qIdx}"]`).forEach((btn, i) => {
+    btn.className = `w-full text-left p-3 rounded-xl text-sm border transition-all ${
+      i === oIdx
+        ? 'bg-sky-50 dark:bg-sky-900/40 border-sky-500 font-semibold'
+        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+    }`;
+  });
+}
+
+function shuffleQuizzes() {
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const arr = [...getActiveQuizIndices(subj)];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  appState.quizActiveIndices = arr;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+  renderTabContent();
+  showToast('Đã xáo trộn thứ tự câu hỏi!');
+}
+
+function retryWrongQuizzes() {
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const quizzes = subj.quizzes || [];
+  const activeIndices = getActiveQuizIndices(subj);
+  const wrongIndices = activeIndices.filter(qIdx => appState.quizAnswers[qIdx] !== quizzes[qIdx].answer);
+  if (wrongIndices.length === 0) return;
+
+  appState.quizActiveIndices = wrongIndices;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+  renderTabContent();
+  document.getElementById('quiz-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function submitQuiz() {
+  appState.quizSubmitted = true;
+  appState.quizShowWrongOnly = false;
+  renderTabContent();
+  const qc = document.getElementById('quiz-container');
+  renderMath(qc);
+  qc?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetQuiz() {
+  appState.quizActiveIndices = null;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+  renderTabContent();
+}
+
+// ============================================================================
+// 9. NẠP JSON, BÁO LỖI CÚ PHÁP CỤ THỂ, XUẤT FILE .JS & RESET DỮ LIỆU
+// ============================================================================
+function openJsonModal() {
+  document.getElementById('json-error').classList.add('hidden');
+  document.getElementById('json-modal').classList.remove('hidden');
+  document.getElementById('json-modal').classList.add('flex');
+}
+
+function closeJsonModal() {
+  document.getElementById('json-modal').classList.add('hidden');
+  document.getElementById('json-modal').classList.remove('flex');
+}
+
+function fillSampleJson() {
+  const sample = {
+    id: 'mach-dien-1',
+    name: 'Mạch điện 1',
+    code: 'Kỹ thuật Điện • 3 Tín chỉ',
+    description: 'Phân tích mạch điện 1 chiều, xoay chiều hình sin và mạch 3 pha.',
+    formulas: [
+      {
+        title: 'Định luật Ohm dạng phức',
+        latex: '$$\\dot{I} = \\frac{\\dot{U}}{Z}$$',
+        note: 'Với $Z = R + j(\\omega L - \\frac{1}{\\omega C})$ là tổng trở phức.'
+      }
+    ],
+    flashcards: [
+      {
+        front: 'Công suất tác dụng $P$ trong mạch xoay chiều 1 pha?',
+        back: '$$P = U I \\cos\\varphi \\; (\\text{W})$$'
+      }
+    ],
+    quizzes: [
+      {
+        question: 'Trong mạch R-L nối tiếp, dòng điện $i$ so với điện áp $u$ sẽ:',
+        options: ['Sớm pha hơn', 'Trễ pha hơn', 'Cùng pha', 'Vuông pha luôn bằng $90^\\circ$'],
+        answer: 1,
+        explanation: 'Mạch có tính cảm kháng ($X_L > 0$) nên điện áp vượt trước dòng điện, tức dòng điện trễ pha hơn điện áp.'
+      }
+    ]
+  };
+  document.getElementById('json-input').value = JSON.stringify(sample, null, 2);
+  document.getElementById('json-error').classList.add('hidden');
+}
+
+function showJsonError(title, detail) {
+  const errBox = document.getElementById('json-error');
+  errBox.innerHTML = `<div class="font-bold">❌ ${escapeHtml(title)}</div><div>${escapeHtml(detail)}</div>`;
+  errBox.classList.remove('hidden');
+}
+
+function importJsonSubject(andExportJS) {
+  const raw = document.getElementById('json-input').value.trim();
+  const errBox = document.getElementById('json-error');
+  errBox.classList.add('hidden');
+
+  if (!raw) {
+    showJsonError('Ô nhập trống', 'Vui lòng dán mã JSON môn học trước khi bấm nạp.');
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    let detail = `Chi tiết lỗi: ${err.message}.`;
+    const posMatch = err.message.match(/position\s+(\d+)/i);
+    if (posMatch) {
+      const pos = parseInt(posMatch[1], 10);
+      const before = raw.slice(0, pos);
+      const line = before.split('\n').length;
+      const col = pos - before.lastIndexOf('\n');
+      const snippet = raw.slice(Math.max(0, pos - 20), Math.min(raw.length, pos + 20)).replace(/\n/g, '↵');
+      detail += ` (Tại dòng ${line}, cột ${col} — gần đoạn: "...${snippet}...")`;
+    }
+    detail += ' Gợi ý: Ô này chỉ nhận JSON chuẩn (không dán String.raw hay comment //). Hãy kiểm tra dấu phẩy thừa, dấu nháy kép ", hoặc công thức thiếu 2 gạch chéo \\\\.';
+    showJsonError('Lỗi cú pháp JSON', detail);
+    return;
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    showJsonError('Sai cấu trúc gốc', 'Mã JSON phải là một đối tượng {...}, không phải mảng [...] hay chuỗi.');
+    return;
+  }
+  if (!parsed.id || typeof parsed.id !== 'string') {
+    showJsonError('Thiếu trường "id"', 'Cần có "id" viết liền không dấu (ví dụ: "id": "mach-dien-1").');
+    return;
+  }
+  if (!parsed.name || typeof parsed.name !== 'string') {
+    showJsonError('Thiếu trường "name"', 'Cần có "name" là tên môn học (ví dụ: "name": "Mạch điện 1").');
+    return;
+  }
+
+  const hasFormulasOrChapters = Array.isArray(parsed.formulas) || Array.isArray(parsed.chapters);
+  if (!hasFormulasOrChapters || !Array.isArray(parsed.flashcards) || !Array.isArray(parsed.quizzes)) {
+    showJsonError('Thiếu danh sách học liệu', 'JSON bắt buộc phải có đủ: "formulas" (hoặc "chapters"), "flashcards", và "quizzes".');
+    return;
+  }
+
+  const normalized = normalizeSubjectData(parsed);
+  const cleanId = normalized.id.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+  const cleanObj = {
+    id: cleanId,
+    name: normalized.name.trim(),
+    code: normalized.code || '',
+    description: normalized.description || '',
+    formulas: normalized.formulas,
+    flashcards: normalized.flashcards,
+    quizzes: normalized.quizzes
+  };
+
+  if (window.ALL_SUBJECTS.some(s => s.id === cleanObj.id)) {
+    showToast(`Lưu ý: Môn "${cleanObj.id}" đã có trong file .js gốc nên file .js vẫn được ưu tiên.`);
+  }
+
+  const tempList = getTempSubjects().filter(s => s.id !== cleanObj.id);
+  tempList.push(cleanObj);
+  saveTempSubjects(tempList);
+
+  rebuildSubjectsList();
+  appState.activeSubjectId = cleanObj.id;
+  appState.activeTab = 'formulas';
+  appState.formulaSearch = '';
+  appState.fcIndex = 0;
+  appState.fcFlipped = false;
+  appState.quizActiveIndices = null;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+
+  closeJsonModal();
+  renderWorkspace();
+  showToast(`Đã nạp thành công môn "${cleanObj.name}"!`);
+
+  if (andExportJS) {
+    downloadSubjectAsJS(cleanObj);
+  }
+}
+
+function downloadSubjectAsJS(subj) {
+  const cleanData = {
+    id: subj.id,
+    name: subj.name,
+    code: subj.code || '',
+    description: subj.description || '',
+    formulas: subj.formulas || [],
+    flashcards: subj.flashcards || [],
+    quizzes: subj.quizzes || []
+  };
+
+  const jsContent = [
+    `// File dữ liệu môn học: ${cleanData.name} — Biên soạn: Viễn Ngư (Nguyễn Bền Vững)`,
+    `// Cách dùng: Tải file này lên GitHub cùng thư mục với index.html`,
+    `// Sau đó thêm dòng sau vào thẻ <head> của index.html: <script src="${cleanData.id}.js?v=1"><\\/script>`,
+    `window.ALL_SUBJECTS = window.ALL_SUBJECTS || [];`,
+    `window.ALL_SUBJECTS.push(${JSON.stringify(cleanData, null, 2)});`,
+    ``
+  ].join('\n').replace('<\\/script>', '</script>');
+
+  const blob = new Blob([jsContent], { type: 'application/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${cleanData.id}.js`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Đã tải xuống file "${cleanData.id}.js"!`);
+}
+
+function exportCurrentSubjectJS() {
+  const subj = getActiveSubject();
+  if (!subj) return;
+  downloadSubjectAsJS(subj);
+}
+
+function deleteTempSubject(id) {
+  const tempList = getTempSubjects().filter(s => s.id !== id);
+  saveTempSubjects(tempList);
+  rebuildSubjectsList();
+  renderWorkspace();
+  showToast('Đã xóa môn tạm khỏi bộ nhớ trình duyệt.');
+}
+
+function resetTempData() {
+  if (!confirm('Xóa toàn bộ môn học nạp tạm trong localStorage và tải lại dữ liệu chuẩn từ các file .js trên GitHub?')) return;
+  localStorage.removeItem(TEMP_SUBJECTS_KEY);
+  appState.formulaSearch = '';
+  appState.fcIndex = 0;
+  appState.fcFlipped = false;
+  appState.quizActiveIndices = null;
+  appState.quizAnswers = {};
+  appState.quizSubmitted = false;
+  appState.quizShowWrongOnly = false;
+  rebuildSubjectsList();
+  renderWorkspace();
+  showToast('Đã làm mới dữ liệu về đúng bản gốc trên GitHub!');
+}
+
+// ============================================================================
+// 10. PHÍM TẮT (ESC ĐÓNG MODAL, SPACE/MŨI TÊN LẬT FLASHCARD) & KHỞI CHẠY
+// ============================================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeJsonModal();
+    closeNoteModal();
+    return;
+  }
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (appState.activeTab === 'flashcards') {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      flipCard();
+    } else if (e.code === 'ArrowRight') {
+      nextFlashcard();
+    } else if (e.code === 'ArrowLeft') {
+      prevFlashcard();
+    }
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  loadPersonalData();
+  rebuildSubjectsList();
+  renderWorkspace();
+});
+</script>
+</body>
+</html>
