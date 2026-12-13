@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Viễn Ngư Study Hub | Nguyễn Bền Vững – Kỹ thuật Điện K49 QNU</title>
-  <meta name="description" content="Hệ thống học tập đa môn của Viễn Ngư (Nguyễn Bền Vững) - Ngành Kỹ thuật Điện K49, Trường Đại học Quy Nhơn." />
+  <meta name="description" content="Hệ thống học tập đa môn kèm phòng thí nghiệm ảo Vật lý 1 của Viễn Ngư (Nguyễn Bền Vững) - Ngành Kỹ thuật Điện K49, Đại học Quy Nhơn." />
   <meta property="og:title" content="Viễn Ngư Study Hub • Kỹ thuật Điện K49 QNU" />
-  <meta property="og:description" content="Tra cứu công thức, Flashcard 3D và Trắc nghiệm các môn học của Nguyễn Bền Vững." />
+  <meta property="og:description" content="Tra cứu công thức, Flashcard 3D, Trắc nghiệm và Phòng thí nghiệm ảo Vật lý 1." />
 
-  <!-- Favicon độc quyền của Viễn Ngư (Biển sâu + Tia sét Kỹ thuật Điện) -->
+  <!-- Favicon độc quyền của Viễn Ngư -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M35 12L21 34h11l-3 18 14-22H32l3-18z' fill='%23fbbf24'/%3E%3C/svg%3E" />
 
   <!-- 1. KHAI BÁO MẢNG TOÀN CỤC TRƯỚC KHI NẠP CÁC FILE MÔN HỌC (.JS) -->
@@ -16,11 +16,7 @@
     window.ALL_SUBJECTS = window.ALL_SUBJECTS || [];
   </script>
 
-  <!-- ======================================================================
-       KHU VỰC NẠP FILE MÔN HỌC (.JS) TỪ GITHUB
-       Mẹo chống cache GitHub Pages: Khi bạn vừa sửa nội dung file .js trên GitHub,
-       hãy tăng số ?v=1 thành ?v=2 để trình duyệt tải bản mới ngay lập tức.
-  ======================================================================= -->
+  <!-- KHU VỰC NẠP FILE MÔN HỌC (.JS) TỪ GITHUB -->
   <script src="giai-tich-1.js?v=1"></script>
   <script src="vat-ly-1.js?v=1"></script>
 
@@ -63,6 +59,7 @@
     }
     .rotate-y-180 { transform: rotateY(180deg); }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+    canvas { touch-action: none; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -114,21 +111,31 @@
       </div>
       <nav id="subject-list" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5"></nav>
 
-      <!-- Liên kết Tài liệu PDF & Công cụ bên ngoài -->
+      <!-- Liên kết Tài liệu PDF & Công cụ -->
       <div class="px-3 py-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Tài liệu & Công cụ K49</div>
         <div id="resource-links" class="space-y-1"></div>
       </div>
 
-      <!-- Chú thích nguồn dữ liệu -->
-      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-          <span>File <code>.js</code> gốc trên GitHub (Ưu tiên)</span>
+      <!-- Sao lưu / Khôi phục tiến độ học tập -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+          <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+            <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> Tự động lưu trên máy
+          </span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-          <span>Nạp tạm qua JSON (<code>localStorage</code>)</span>
+        <div class="flex gap-1.5">
+          <button onclick="exportAllBackup()" title="Tải file sao lưu toàn bộ tiến độ, điểm & ghi chú" class="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:border-sky-400 transition-colors">
+            <i data-lucide="download" class="w-3 h-3"></i> Sao lưu
+          </button>
+          <label title="Khôi phục tiến độ từ máy khác" class="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:border-sky-400 transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-3 h-3"></i> Khôi phục
+            <input type="file" accept=".json" onchange="importAllBackup(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-3 pt-0.5">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> File <code>.js</code></span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> Tạm JSON</span>
         </div>
       </div>
     </aside>
@@ -166,7 +173,7 @@
       <!-- Main Workspace -->
       <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto space-y-5 flex flex-col">
 
-        <!-- DẤU ẤN CÁ NHÂN VIỄN NGƯ: THẺ CHÀO MỪNG + POMODORO + ĐẾM NGƯỢC NGÀY THI -->
+        <!-- DẤU ẤN CÁ NHÂN VIỄN NGƯ -->
         <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-sky-900 text-white p-4 sm:p-5 shadow-lg">
           <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl pointer-events-none"></div>
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -209,7 +216,7 @@
           </div>
         </section>
 
-        <!-- Mô tả môn học + Thanh chuyển 3 Tab -->
+        <!-- Mô tả môn học + Thanh chuyển Tab (Tự hiện thêm Tab Phòng thí nghiệm cho Vật lý 1) -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <p id="active-subject-desc" class="text-sm text-slate-600 dark:text-slate-300"></p>
@@ -228,6 +235,10 @@
             <button onclick="switchTab('quizzes')" data-tab="quizzes" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
               <i data-lucide="check-square" class="w-4 h-4"></i>
               <span>Trắc nghiệm</span>
+            </button>
+            <button id="tab-btn-labs" onclick="switchTab('labs')" data-tab="labs" class="tab-btn hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+              <i data-lucide="flask-conical" class="w-4 h-4"></i>
+              <span>Phòng thí nghiệm ảo</span>
             </button>
           </div>
         </div>
@@ -319,9 +330,9 @@ const EXAM_DEFAULT = {
 };
 
 const RESOURCE_LINKS = [
+  { title: 'Phòng thí nghiệm ảo Vật lý 1', action: 'openPhysicsLab()', icon: 'flask-conical' },
   { title: 'Kho Slide & Đề thi K49 (Drive)', url: '#', icon: 'folder-open' },
-  { title: 'PDF Công thức Giải tích 1', url: '#', icon: 'file-text' },
-  { title: 'Phòng thí nghiệm ảo Vật lý 1', url: '#', icon: 'flask-conical' }
+  { title: 'PDF Công thức Giải tích 1', url: '#', icon: 'file-text' }
 ];
 
 // ============================================================================
@@ -332,7 +343,8 @@ if (window.ALL_SUBJECTS.length === 0) {
     id: 'vat-ly-1-mau',
     name: 'Vật lý 1 (Môn mẫu)',
     code: '1020162 • Dữ liệu mặc định',
-    description: 'Môn mẫu rút gọn để kiểm tra nhanh KaTeX, Flashcard 3D và Trắc nghiệm khi chưa nạp file .js ngoài.',
+    description: 'Môn mẫu rút gọn kèm 3 Phòng thí nghiệm ảo để kiểm tra nhanh khi chưa nạp file .js ngoài.',
+    hasPhysicsLabs: true,
     formulas: [
       {
         title: 'Nguyên lý I Nhiệt động lực học',
@@ -373,8 +385,12 @@ if (window.ALL_SUBJECTS.length === 0) {
 }
 
 // ============================================================================
-// 2. HÀM RENDER CÔNG THỨC KATEX DÙNG CHUNG & CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU
+// 2. HÀM RENDER CÔNG THỨC KATEX & CHUẨN HÓA DỮ LIỆU
 // ============================================================================
+function isDarkMode() {
+  return document.documentElement.classList.contains('dark');
+}
+
 function renderMath(target = document.body) {
   if (!target) return;
   if (typeof renderMathInElement === 'function') {
@@ -442,25 +458,66 @@ function normalizeSubjectData(raw) {
   return subj;
 }
 
+function subjectHasLabs(subj) {
+  if (!subj) return false;
+  return subj.hasPhysicsLabs === true || subj.id === 'vat-ly-1' || subj.id === 'vat-ly-1-mau';
+}
+
 // ============================================================================
-// 3. QUẢN LÝ TRẠNG THÁI, LOCALSTORAGE & HỢP NHẤT DỮ LIỆU
+// 3. QUẢN LÝ TRẠNG THÁI & TỰ ĐỘNG LƯU TIẾN ĐỘ HỌC TẬP (localStorage)
 // ============================================================================
 const TEMP_SUBJECTS_KEY = 'vn_hub_temp_subjects_v1';
+const STUDY_KEY = 'vn_hub_study_progress_v1';
 const PERSONAL_KEY = 'vn_hub_personal_v1';
 const THEME_KEY = 'vn_hub_theme_v1';
 
 let appState = {
   subjects: [],
+  formulaSearch: '',
+  fcFlipped: false
+};
+
+let studyProgress = {
   activeSubjectId: null,
   activeTab: 'formulas',
-  formulaSearch: '',
-  fcIndex: 0,
-  fcFlipped: false,
-  quizActiveIndices: null,
-  quizAnswers: {},
-  quizSubmitted: false,
-  quizShowWrongOnly: false
+  bySubject: {}
 };
+
+function loadStudyProgress() {
+  try {
+    const raw = localStorage.getItem(STUDY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      studyProgress = {
+        activeSubjectId: parsed.activeSubjectId || null,
+        activeTab: parsed.activeTab || 'formulas',
+        bySubject: parsed.bySubject && typeof parsed.bySubject === 'object' ? parsed.bySubject : {}
+      };
+    }
+  } catch {}
+}
+
+function saveStudyProgress() {
+  try {
+    localStorage.setItem(STUDY_KEY, JSON.stringify(studyProgress));
+  } catch {}
+}
+
+function getSubjectProgress(subjId) {
+  if (!subjId) return null;
+  if (!studyProgress.bySubject[subjId]) {
+    studyProgress.bySubject[subjId] = {
+      fcIndex: 0,
+      knownCards: [],
+      quizActiveIndices: null,
+      quizAnswers: {},
+      quizSubmitted: false,
+      quizShowWrongOnly: false,
+      lastScore: null
+    };
+  }
+  return studyProgress.bySubject[subjId];
+}
 
 function getTempSubjects() {
   try {
@@ -494,17 +551,21 @@ function rebuildSubjectsList() {
     }
   }
   appState.subjects = Array.from(map.values());
-  if (!appState.subjects.some(s => s.id === appState.activeSubjectId)) {
-    appState.activeSubjectId = appState.subjects[0]?.id || null;
+  if (!appState.subjects.some(s => s.id === studyProgress.activeSubjectId)) {
+    studyProgress.activeSubjectId = appState.subjects[0]?.id || null;
+  }
+  const active = getActiveSubject();
+  if (studyProgress.activeTab === 'labs' && !subjectHasLabs(active)) {
+    studyProgress.activeTab = 'formulas';
   }
 }
 
 function getActiveSubject() {
-  return appState.subjects.find(s => s.id === appState.activeSubjectId) || appState.subjects[0] || null;
+  return appState.subjects.find(s => s.id === studyProgress.activeSubjectId) || appState.subjects[0] || null;
 }
 
 // ============================================================================
-// 4. TIỆN ÍCH CÁ NHÂN VIỄN NGƯ & LIÊN KẾT TÀI LIỆU
+// 4. TIỆN ÍCH CÁ NHÂN VIỄN NGƯ & SAO LƯU / KHÔI PHỤC
 // ============================================================================
 let personalData = { note: '', examName: EXAM_DEFAULT.examName, examDate: EXAM_DEFAULT.examDate };
 let pomoMode = 25;
@@ -526,6 +587,58 @@ function savePersonalData() {
   try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(personalData)); } catch {}
 }
 
+function exportAllBackup() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    personalData,
+    studyProgress,
+    tempSubjects: getTempSubjects()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vien-ngu-tien-do-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Đã tải xuống file sao lưu dữ liệu học tập!');
+}
+
+function importAllBackup(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.personalData) {
+        personalData = { ...personalData, ...data.personalData };
+        savePersonalData();
+        loadPersonalData();
+      }
+      if (data.studyProgress) {
+        studyProgress = {
+          activeSubjectId: data.studyProgress.activeSubjectId || null,
+          activeTab: data.studyProgress.activeTab || 'formulas',
+          bySubject: data.studyProgress.bySubject || {}
+        };
+        saveStudyProgress();
+      }
+      if (Array.isArray(data.tempSubjects)) {
+        saveTempSubjects(data.tempSubjects);
+      }
+      rebuildSubjectsList();
+      renderWorkspace();
+      showToast('Khôi phục toàn bộ tiến độ & ghi chú thành công!');
+    } catch {
+      showToast('File sao lưu không hợp lệ!');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
 function updateExamCountdown() {
   const lbl = document.getElementById('exam-label');
   const daysEl = document.getElementById('exam-days-left');
@@ -545,22 +658,46 @@ function editExamDate() {
     personalData.examDate = dateStr.trim();
     savePersonalData();
     updateExamCountdown();
-    showToast('Đã cập nhật lịch đếm ngược trên máy của bạn!');
+    showToast('Đã lưu lịch đếm ngược!');
   } else if (dateStr !== null) {
     showToast('Sai định dạng ngày! Hãy nhập theo mẫu YYYY-MM-DD.');
   }
 }
 
+function openPhysicsLab() {
+  const phy = appState.subjects.find(s => subjectHasLabs(s));
+  if (!phy) {
+    showToast('Chưa tìm thấy môn Vật lý 1 trong danh sách!');
+    return;
+  }
+  stopLabAnimations();
+  studyProgress.activeSubjectId = phy.id;
+  studyProgress.activeTab = 'labs';
+  saveStudyProgress();
+  toggleSidebar(false);
+  renderWorkspace();
+}
+
 function renderResourceLinks() {
   const box = document.getElementById('resource-links');
   if (!box) return;
-  box.innerHTML = RESOURCE_LINKS.map(r => `
-    <a href="${escapeHtml(r.url)}" ${r.url !== '#' ? 'target="_blank"' : `onclick="event.preventDefault(); showToast('Hãy thay dấu # trong RESOURCE_LINKS bằng link thật trên GitHub!')"`}
-      class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-      <i data-lucide="${escapeHtml(r.icon)}" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0"></i>
-      <span class="truncate">${escapeHtml(r.title)}</span>
-    </a>
-  `).join('');
+  box.innerHTML = RESOURCE_LINKS.map(r => {
+    if (r.action) {
+      return `
+        <button onclick="${r.action}" class="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50/70 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors">
+          <i data-lucide="${escapeHtml(r.icon)}" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">${escapeHtml(r.title)}</span>
+        </button>
+      `;
+    }
+    return `
+      <a href="${escapeHtml(r.url)}" ${r.url !== '#' ? 'target="_blank"' : `onclick="event.preventDefault(); showToast('Hãy thay dấu # trong RESOURCE_LINKS bằng link thật trên GitHub!')"`}
+        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <i data-lucide="${escapeHtml(r.icon)}" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0"></i>
+        <span class="truncate">${escapeHtml(r.title)}</span>
+      </a>
+    `;
+  }).join('');
 }
 
 function playChime() {
@@ -642,6 +779,9 @@ function applyTheme() {
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+  if (studyProgress.activeTab === 'labs') {
+    setTimeout(initActiveLab, 50);
+  }
 }
 
 function toggleSidebar(open) {
@@ -676,8 +816,12 @@ function renderSidebar() {
   const listEl = document.getElementById('subject-list');
 
   listEl.innerHTML = appState.subjects.map(s => {
-    const active = s.id === appState.activeSubjectId;
+    const active = s.id === studyProgress.activeSubjectId;
     const isLocal = s._source === 'local';
+    const prog = studyProgress.bySubject[s.id];
+    const scoreTag = prog && prog.lastScore !== null
+      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${active ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400'}">${prog.lastScore}đ</span>`
+      : '';
     return `
       <div class="group flex items-center gap-1">
         <button onclick="selectSubject('${escapeHtml(s.id)}')" class="flex-1 text-left px-3 py-2.5 rounded-xl text-sm transition-all flex items-center justify-between gap-2 ${
@@ -686,9 +830,12 @@ function renderSidebar() {
             : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
         }">
           <span class="truncate">${escapeHtml(s.name)}</span>
-          <span title="${isLocal ? 'Nạp tạm từ JSON' : 'Từ file .js trên GitHub'}" class="w-2 h-2 rounded-full shrink-0 ${
-            isLocal ? 'bg-amber-400' : (active ? 'bg-emerald-300' : 'bg-emerald-500')
-          }"></span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            ${scoreTag}
+            <span title="${isLocal ? 'Nạp tạm từ JSON' : 'Từ file .js trên GitHub'}" class="w-2 h-2 rounded-full ${
+              isLocal ? 'bg-amber-400' : (active ? 'bg-emerald-300' : 'bg-emerald-500')
+            }"></span>
+          </span>
         </button>
         ${isLocal ? `
           <button onclick="deleteTempSubject('${escapeHtml(s.id)}')" title="Xóa môn tạm này" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30">
@@ -701,28 +848,35 @@ function renderSidebar() {
 }
 
 function selectSubject(id) {
-  appState.activeSubjectId = id;
+  stopLabAnimations();
+  studyProgress.activeSubjectId = id;
+  const nextSubj = getActiveSubject();
+  if (studyProgress.activeTab === 'labs' && !subjectHasLabs(nextSubj)) {
+    studyProgress.activeTab = 'formulas';
+  }
+  saveStudyProgress();
   appState.formulaSearch = '';
-  appState.fcIndex = 0;
   appState.fcFlipped = false;
-  appState.quizActiveIndices = null;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
-
   toggleSidebar(false);
   renderWorkspace();
 }
 
 function switchTab(tab) {
-  appState.activeTab = tab;
+  stopLabAnimations();
+  studyProgress.activeTab = tab;
+  saveStudyProgress();
   renderTabButtons();
   renderTabContent();
 }
 
 function renderTabButtons() {
+  const hasLabs = subjectHasLabs(getActiveSubject());
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    const active = btn.dataset.tab === appState.activeTab;
+    if (btn.dataset.tab === 'labs' && !hasLabs) {
+      btn.className = 'tab-btn hidden';
+      return;
+    }
+    const active = btn.dataset.tab === studyProgress.activeTab;
     btn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
       active
         ? 'bg-sky-600 text-white shadow-sm'
@@ -756,20 +910,22 @@ function renderWorkspace() {
 }
 
 function renderTabContent() {
+  stopLabAnimations();
   const container = document.getElementById('tab-content');
   const subj = getActiveSubject();
   if (!subj) return;
 
-  if (appState.activeTab === 'formulas') renderFormulasTab(container, subj);
-  else if (appState.activeTab === 'flashcards') renderFlashcardsTab(container, subj);
-  else if (appState.activeTab === 'quizzes') renderQuizzesTab(container, subj);
+  if (studyProgress.activeTab === 'formulas') renderFormulasTab(container, subj);
+  else if (studyProgress.activeTab === 'flashcards') renderFlashcardsTab(container, subj);
+  else if (studyProgress.activeTab === 'quizzes') renderQuizzesTab(container, subj);
+  else if (studyProgress.activeTab === 'labs' && subjectHasLabs(subj)) renderLabsTab(container);
 
   lucide.createIcons();
   renderMath(container);
 }
 
 // ============================================================================
-// 6. TAB 1: TRA CỨU CÔNG THỨC (TÌM KIẾM TIẾNG VIỆT KHÔNG DẤU)
+// 6. TAB 1: TRA CỨU CÔNG THỨC
 // ============================================================================
 function renderFormulasTab(container, subj) {
   const list = subj.formulas || [];
@@ -834,21 +990,27 @@ function renderFlashcardsTab(container, subj) {
     return;
   }
 
-  const safeIdx = ((appState.fcIndex % cards.length) + cards.length) % cards.length;
-  appState.fcIndex = safeIdx;
+  const prog = getSubjectProgress(subj.id);
+  const safeIdx = ((prog.fcIndex % cards.length) + cards.length) % cards.length;
+  prog.fcIndex = safeIdx;
+  const knownCards = Array.isArray(prog.knownCards) ? prog.knownCards : [];
+  const isKnown = knownCards.includes(safeIdx);
   const card = cards[safeIdx];
 
   container.innerHTML = `
     <div id="flashcard-container" class="max-w-xl mx-auto space-y-5">
-      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span>Thẻ <strong>${safeIdx + 1}</strong> / ${cards.length}</span>
-        <span>Bấm vào thẻ (hoặc Space) để lật mặt sau</span>
+        <span class="font-semibold text-emerald-600 dark:text-emerald-400">Đã thuộc: ${knownCards.length} / ${cards.length} thẻ</span>
+        <span>Bấm vào thẻ (hoặc Space) để lật</span>
       </div>
 
       <div onclick="flipCard()" class="perspective-1000 cursor-pointer h-64 sm:h-72 w-full select-none">
         <div id="fc-inner" class="relative w-full h-full transform-style-3d ${appState.fcFlipped ? 'rotate-y-180' : ''}">
-          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl border-2 border-sky-200 dark:border-sky-900 shadow-md p-6 flex flex-col items-center justify-center text-center overflow-y-auto">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-3">Mặt trước • Câu hỏi / Khái niệm</span>
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl border-2 ${isKnown ? 'border-emerald-400 dark:border-emerald-700' : 'border-sky-200 dark:border-sky-900'} shadow-md p-6 flex flex-col items-center justify-center text-center overflow-y-auto">
+            <span class="text-[11px] font-bold uppercase tracking-wider ${isKnown ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'} mb-3">
+              ${isKnown ? '✓ Đã thuộc • ' : ''}Mặt trước • Câu hỏi / Khái niệm
+            </span>
             <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${card.front || ''}</div>
           </div>
 
@@ -859,12 +1021,16 @@ function renderFlashcardsTab(container, subj) {
         </div>
       </div>
 
-      <div class="flex items-center justify-center gap-3">
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
         <button onclick="prevFlashcard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-sky-500">
           <i data-lucide="chevron-left" class="w-4 h-4"></i> Thẻ trước
         </button>
-        <button onclick="flipCard()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">
-          Lật thẻ
+        <button onclick="toggleKnownFlashcard(${safeIdx})" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+          isKnown
+            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 hover:bg-amber-200'
+        }">
+          ${isKnown ? '✓ Đã thuộc (Bấm để bỏ)' : 'Đánh dấu đã thuộc'}
         </button>
         <button onclick="nextFlashcard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-sky-500">
           Thẻ sau <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -881,25 +1047,45 @@ function flipCard() {
   renderMath(document.getElementById('flashcard-container'));
 }
 
+function toggleKnownFlashcard(idx) {
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  const pos = prog.knownCards.indexOf(idx);
+  if (pos === -1) prog.knownCards.push(idx);
+  else prog.knownCards.splice(pos, 1);
+  saveStudyProgress();
+  renderTabContent();
+}
+
 function prevFlashcard() {
-  appState.fcIndex--;
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  prog.fcIndex--;
   appState.fcFlipped = false;
+  saveStudyProgress();
   renderTabContent();
 }
 
 function nextFlashcard() {
-  appState.fcIndex++;
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  prog.fcIndex++;
   appState.fcFlipped = false;
+  saveStudyProgress();
   renderTabContent();
 }
 
 // ============================================================================
-// 8. TAB 3: TRẮC NGHIỆM (XÁO TRỘN CÂU HỎI + LỌC & LÀM LẠI CÂU SAI)
+// 8. TAB 3: TRẮC NGHIỆM
 // ============================================================================
 function getActiveQuizIndices(subj) {
   const quizzes = subj.quizzes || [];
-  if (Array.isArray(appState.quizActiveIndices)) {
-    return appState.quizActiveIndices.filter(i => i >= 0 && i < quizzes.length);
+  const prog = getSubjectProgress(subj.id);
+  if (prog && Array.isArray(prog.quizActiveIndices)) {
+    return prog.quizActiveIndices.filter(i => i >= 0 && i < quizzes.length);
   }
   return quizzes.map((_, i) => i);
 }
@@ -911,14 +1097,16 @@ function renderQuizzesTab(container, subj) {
     return;
   }
 
+  const prog = getSubjectProgress(subj.id);
   const activeIndices = getActiveQuizIndices(subj);
-  const wrongIndices = activeIndices.filter(qIdx => appState.quizAnswers[qIdx] !== quizzes[qIdx].answer);
-  const displayIndices = (appState.quizSubmitted && appState.quizShowWrongOnly) ? wrongIndices : activeIndices;
+  const wrongIndices = activeIndices.filter(qIdx => prog.quizAnswers[qIdx] !== quizzes[qIdx].answer);
+  const displayIndices = (prog.quizSubmitted && prog.quizShowWrongOnly) ? wrongIndices : activeIndices;
+  const answeredCount = activeIndices.filter(qIdx => prog.quizAnswers[qIdx] !== undefined).length;
 
   let topBarHtml = `
     <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
       <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-        Đang làm <strong>${activeIndices.length}</strong> / ${quizzes.length} câu hỏi
+        Đã chọn <strong>${answeredCount}</strong>/${activeIndices.length} câu • Tự động lưu khi chọn
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="shuffleQuizzes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-950/40 dark:hover:text-sky-300 text-xs font-semibold transition-colors">
@@ -932,7 +1120,7 @@ function renderQuizzesTab(container, subj) {
   `;
 
   let scoreHtml = '';
-  if (appState.quizSubmitted) {
+  if (prog.quizSubmitted) {
     const correctCount = activeIndices.length - wrongIndices.length;
     const score10 = activeIndices.length ? ((correctCount / activeIndices.length) * 10).toFixed(1) : '0.0';
     const pct = activeIndices.length ? Math.round((correctCount / activeIndices.length) * 100) : 0;
@@ -941,7 +1129,7 @@ function renderQuizzesTab(container, subj) {
       <div class="p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Kết quả chấm điểm tự động</div>
+            <div class="text-xs font-bold uppercase text-sky-600 dark:text-sky-400">Kết quả chấm điểm (Đã lưu)</div>
             <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
               ${score10} / 10 điểm
               <span class="text-sm font-semibold text-slate-500 dark:text-slate-300">(Đúng ${correctCount}/${activeIndices.length} • Sai ${wrongIndices.length} • ${pct}%)</span>
@@ -957,8 +1145,8 @@ function renderQuizzesTab(container, subj) {
 
         ${wrongIndices.length > 0 ? `
           <div class="flex gap-2 pt-2 border-t border-sky-200/70 dark:border-sky-800/70 text-xs">
-            <button onclick="appState.quizShowWrongOnly=false; renderTabContent()" class="px-3 py-1 rounded-lg font-semibold ${!appState.quizShowWrongOnly ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">Xem tất cả (${activeIndices.length})</button>
-            <button onclick="appState.quizShowWrongOnly=true; renderTabContent()" class="px-3 py-1 rounded-lg font-semibold ${appState.quizShowWrongOnly ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400'}">Chỉ xem câu sai (${wrongIndices.length})</button>
+            <button onclick="setQuizWrongFilter(false)" class="px-3 py-1 rounded-lg font-semibold ${!prog.quizShowWrongOnly ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">Xem tất cả (${activeIndices.length})</button>
+            <button onclick="setQuizWrongFilter(true)" class="px-3 py-1 rounded-lg font-semibold ${prog.quizShowWrongOnly ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400'}">Chỉ xem câu sai (${wrongIndices.length})</button>
           </div>
         ` : `<div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Tuyệt vời! Bạn đã trả lời đúng 100% số câu hỏi. 🎉</div>`}
       </div>
@@ -971,8 +1159,8 @@ function renderQuizzesTab(container, subj) {
       ${scoreHtml}
       ${displayIndices.map((qIdx, orderIdx) => {
         const q = quizzes[qIdx];
-        const picked = appState.quizAnswers[qIdx];
-        const showResult = appState.quizSubmitted;
+        const picked = prog.quizAnswers[qIdx];
+        const showResult = prog.quizSubmitted;
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div class="font-semibold text-sm text-slate-900 dark:text-white leading-relaxed">
@@ -1008,7 +1196,7 @@ function renderQuizzesTab(container, subj) {
         `;
       }).join('')}
 
-      ${!appState.quizSubmitted ? `
+      ${!prog.quizSubmitted ? `
         <div class="pt-2 text-center">
           <button onclick="submitQuiz()" class="px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition-all">
             Nộp bài & Chấm điểm
@@ -1020,8 +1208,14 @@ function renderQuizzesTab(container, subj) {
 }
 
 function selectQuizOption(qIdx, oIdx) {
-  if (appState.quizSubmitted) return;
-  appState.quizAnswers[qIdx] = oIdx;
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  if (prog.quizSubmitted) return;
+
+  prog.quizAnswers[qIdx] = oIdx;
+  saveStudyProgress();
+
   document.querySelectorAll(`[data-qidx="${qIdx}"]`).forEach((btn, i) => {
     btn.className = `w-full text-left p-3 rounded-xl text-sm border transition-all ${
       i === oIdx
@@ -1031,18 +1225,29 @@ function selectQuizOption(qIdx, oIdx) {
   });
 }
 
+function setQuizWrongFilter(val) {
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  prog.quizShowWrongOnly = val;
+  saveStudyProgress();
+  renderTabContent();
+}
+
 function shuffleQuizzes() {
   const subj = getActiveSubject();
   if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
   const arr = [...getActiveQuizIndices(subj)];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  appState.quizActiveIndices = arr;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
+  prog.quizActiveIndices = arr;
+  prog.quizAnswers = {};
+  prog.quizSubmitted = false;
+  prog.quizShowWrongOnly = false;
+  saveStudyProgress();
   renderTabContent();
   showToast('Đã xáo trộn thứ tự câu hỏi!');
 }
@@ -1050,22 +1255,34 @@ function shuffleQuizzes() {
 function retryWrongQuizzes() {
   const subj = getActiveSubject();
   if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
   const quizzes = subj.quizzes || [];
   const activeIndices = getActiveQuizIndices(subj);
-  const wrongIndices = activeIndices.filter(qIdx => appState.quizAnswers[qIdx] !== quizzes[qIdx].answer);
+  const wrongIndices = activeIndices.filter(qIdx => prog.quizAnswers[qIdx] !== quizzes[qIdx].answer);
   if (wrongIndices.length === 0) return;
 
-  appState.quizActiveIndices = wrongIndices;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
+  prog.quizActiveIndices = wrongIndices;
+  prog.quizAnswers = {};
+  prog.quizSubmitted = false;
+  prog.quizShowWrongOnly = false;
+  saveStudyProgress();
   renderTabContent();
   document.getElementById('quiz-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function submitQuiz() {
-  appState.quizSubmitted = true;
-  appState.quizShowWrongOnly = false;
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  const quizzes = subj.quizzes || [];
+  const activeIndices = getActiveQuizIndices(subj);
+  const correctCount = activeIndices.filter(qIdx => prog.quizAnswers[qIdx] === quizzes[qIdx].answer).length;
+  prog.lastScore = activeIndices.length ? ((correctCount / activeIndices.length) * 10).toFixed(1) : '0.0';
+  prog.quizSubmitted = true;
+  prog.quizShowWrongOnly = false;
+  saveStudyProgress();
+
+  renderSidebar();
   renderTabContent();
   const qc = document.getElementById('quiz-container');
   renderMath(qc);
@@ -1073,15 +1290,775 @@ function submitQuiz() {
 }
 
 function resetQuiz() {
-  appState.quizActiveIndices = null;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
+  const subj = getActiveSubject();
+  if (!subj) return;
+  const prog = getSubjectProgress(subj.id);
+  prog.quizActiveIndices = null;
+  prog.quizAnswers = {};
+  prog.quizSubmitted = false;
+  prog.quizShowWrongOnly = false;
+  saveStudyProgress();
   renderTabContent();
 }
 
 // ============================================================================
-// 9. NẠP JSON, BÁO LỖI CÚ PHÁP CỤ THỂ, XUẤT FILE .JS & RESET DỮ LIỆU
+// 9. TAB 4 (RIÊNG VẬT LÝ 1): 3 PHÒNG THÍ NGHIỆM ẢO TƯƠNG TÁC CANVAS
+// ============================================================================
+let activeLab = 1;
+let lab3Mode = 'electro';
+let labAnimId = null;
+
+function stopLabAnimations() {
+  if (labAnimId) {
+    cancelAnimationFrame(labAnimId);
+    labAnimId = null;
+  }
+}
+
+function selectLab(num) {
+  stopLabAnimations();
+  activeLab = num;
+  renderTabContent();
+}
+
+function renderLabsTab(container) {
+  container.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="selectLab(1)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${activeLab===1 ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400'}">1. Va chạm 1D (Cơ học)</button>
+        <button onclick="selectLab(2)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${activeLab===2 ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400'}">2. Đồ thị p–V & Carnot (Nhiệt học)</button>
+        <button onclick="selectLab(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${activeLab===3 ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-sky-400'}">3. Tĩnh điện & Mạch nguồn (Điện học)</button>
+      </div>
+      <div id="lab-workspace" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm"></div>
+    </div>
+  `;
+  initActiveLab();
+}
+
+function initActiveLab() {
+  stopLabAnimations();
+  if (activeLab === 1) initLab1Collision();
+  else if (activeLab === 2) initLab2Thermo();
+  else if (activeLab === 3) initLab3ElectroCircuit();
+}
+
+// --- LAB 1: VA CHẠM 1D ---
+let colState = { running: false, mode: 'elastic', m1: 2, m2: 4, v1: 5, v2: -2, x1: 120, x2: 460, curV1: 5, curV2: -2 };
+
+function initLab1Collision() {
+  const ws = document.getElementById('lab-workspace');
+  if (!ws) return;
+  ws.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h3 class="font-bold text-base">Mô phỏng Va chạm 1D (Chương 2)</h3>
+        <p class="text-xs text-slate-500">Khảo sát định luật bảo toàn động lượng và sự biến thiên động năng theo thời gian thực.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setColMode('elastic')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${colState.mode==='elastic'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Va chạm đàn hồi (e=1)</button>
+        <button onclick="setColMode('inelastic')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${colState.mode==='inelastic'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Va chạm mềm (e=0)</button>
+      </div>
+    </div>
+
+    <div class="w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 mb-4">
+      <canvas id="canvas-lab1" class="w-full h-full block"></canvas>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-5">
+      <button onclick="toggleColRun()" id="btn-col-run" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">▶ Chạy mô phỏng</button>
+      <button onclick="resetCol()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700">↺ Đặt lại</button>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5 text-xs">
+      <label class="block">Khối lượng $m_1$: <strong id="val-m1">${colState.m1}</strong> kg
+        <input type="range" min="1" max="10" step="0.5" value="${colState.m1}" oninput="updateColParam('m1',this.value)" class="w-full mt-1 accent-sky-600" />
+      </label>
+      <label class="block">Vận tốc ban đầu $v_1$: <strong id="val-v1">${colState.v1}</strong> m/s
+        <input type="range" min="-8" max="8" step="0.5" value="${colState.v1}" oninput="updateColParam('v1',this.value)" class="w-full mt-1 accent-sky-600" />
+      </label>
+      <label class="block">Khối lượng $m_2$: <strong id="val-m2">${colState.m2}</strong> kg
+        <input type="range" min="1" max="10" step="0.5" value="${colState.m2}" oninput="updateColParam('m2',this.value)" class="w-full mt-1 accent-rose-600" />
+      </label>
+      <label class="block">Vận tốc ban đầu $v_2$: <strong id="val-v2">${colState.v2}</strong> m/s
+        <input type="range" min="-8" max="8" step="0.5" value="${colState.v2}" oninput="updateColParam('v2',this.value)" class="w-full mt-1 accent-rose-600" />
+      </label>
+    </div>
+
+    <div id="col-telemetry" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+  `;
+  renderMath(ws);
+  resetCol();
+}
+
+function setColMode(m) {
+  colState.mode = m;
+  initLab1Collision();
+}
+
+function updateColParam(k, v) {
+  colState[k] = parseFloat(v);
+  const el = document.getElementById('val-' + k);
+  if (el) el.textContent = v;
+  resetCol();
+}
+
+function resetCol() {
+  stopLabAnimations();
+  colState.running = false;
+  colState.curV1 = colState.v1;
+  colState.curV2 = colState.v2;
+  const c = document.getElementById('canvas-lab1');
+  if (c) {
+    c.width = c.clientWidth;
+    c.height = c.clientHeight;
+    colState.x1 = c.width * 0.25;
+    colState.x2 = c.width * 0.72;
+  }
+  const btn = document.getElementById('btn-col-run');
+  if (btn) btn.textContent = '▶ Chạy mô phỏng';
+  updateColTelemetry();
+  drawColCanvas();
+}
+
+function toggleColRun() {
+  colState.running = !colState.running;
+  const btn = document.getElementById('btn-col-run');
+  if (btn) btn.textContent = colState.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+  if (colState.running) loopCol();
+  else stopLabAnimations();
+}
+
+function updateColTelemetry() {
+  const { m1, m2, v1, v2, curV1, curV2, mode } = colState;
+  const p = m1 * v1 + m2 * v2;
+  const pLive = m1 * curV1 + m2 * curV2;
+  const kBefore = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+  const kLive = 0.5 * m1 * curV1 * curV1 + 0.5 * m2 * curV2 * curV2;
+  let v1p, v2p;
+  if (mode === 'elastic') {
+    v1p = ((m1 - m2) * v1 + 2 * m2 * v2) / (m1 + m2);
+    v2p = ((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2);
+  } else {
+    v1p = v2p = p / (m1 + m2);
+  }
+  const kAfter = 0.5 * m1 * v1p * v1p + 0.5 * m2 * v2p * v2p;
+  const Q = Math.max(0, kBefore - kAfter);
+  const el = document.getElementById('col-telemetry');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Dự báo sau va chạm 1:<br><strong class="text-sm text-sky-600 dark:text-sky-400">v₁'=${v1p.toFixed(2)}, v₂'=${v2p.toFixed(2)} m/s</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Động lượng tức thời p:<br><strong class="text-sm">${pLive.toFixed(2)} kg·m/s</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Động năng (Đầu → Hiện tại):<br><strong class="text-sm">${kBefore.toFixed(1)} J → ${kLive.toFixed(1)} J</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Nhiệt tỏa ra lần va chạm 1:<br><strong class="text-sm text-rose-600 dark:text-rose-400">${Q.toFixed(2)} J</strong></div>
+  `;
+}
+
+function drawColCanvas() {
+  const c = document.getElementById('canvas-lab1');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const dark = isDarkMode();
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H - 40); ctx.lineTo(W, H - 40); ctx.stroke();
+
+  const r1 = 22 + colState.m1 * 2.5;
+  const r2 = 22 + colState.m2 * 2.5;
+
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath(); ctx.roundRect(colState.x1 - r1, H - 40 - r1 * 1.4, r1 * 2, r1 * 1.4, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+  ctx.fillText(`m₁=${colState.m1}kg`, colState.x1, H - 40 - r1 * 0.7 + 4);
+
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath(); ctx.roundRect(colState.x2 - r2, H - 40 - r2 * 1.4, r2 * 2, r2 * 1.4, 8); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText(`m₂=${colState.m2}kg`, colState.x2, H - 40 - r2 * 0.7 + 4);
+
+  ctx.fillStyle = dark ? '#e2e8f0' : '#1e293b';
+  ctx.font = '600 12px Inter';
+  ctx.fillText(`v₁ = ${colState.curV1.toFixed(2)} m/s`, colState.x1, H - 48 - r1 * 1.4);
+  ctx.fillText(`v₂ = ${colState.curV2.toFixed(2)} m/s`, colState.x2, H - 48 - r2 * 1.4);
+}
+
+function loopCol() {
+  if (!colState.running) return;
+  const c = document.getElementById('canvas-lab1');
+  if (!c) return;
+  const r1 = 22 + colState.m1 * 2.5;
+  const r2 = 22 + colState.m2 * 2.5;
+  const scale = 20;
+  colState.x1 += colState.curV1 * (scale / 60);
+  colState.x2 += colState.curV2 * (scale / 60);
+
+  let stateChanged = false;
+  const dist = colState.x2 - colState.x1;
+  const minDist = r1 + r2;
+  if (dist <= minDist) {
+    const overlap = minDist - dist;
+    colState.x1 -= overlap / 2;
+    colState.x2 += overlap / 2;
+    if (colState.curV1 - colState.curV2 > 0) {
+      const { m1, m2, curV1: v1Old, curV2: v2Old } = colState;
+      if (colState.mode === 'elastic') {
+        colState.curV1 = ((m1 - m2) * v1Old + 2 * m2 * v2Old) / (m1 + m2);
+        colState.curV2 = ((m2 - m1) * v2Old + 2 * m1 * v1Old) / (m1 + m2);
+      } else {
+        const vp = (m1 * v1Old + m2 * v2Old) / (m1 + m2);
+        colState.curV1 = vp;
+        colState.curV2 = vp;
+      }
+      stateChanged = true;
+    }
+  }
+
+  if (colState.x1 - r1 < 10) { colState.x1 = 10 + r1; colState.curV1 = Math.abs(colState.curV1); stateChanged = true; }
+  if (colState.x2 + r2 > c.width - 10) { colState.x2 = c.width - 10 - r2; colState.curV2 = -Math.abs(colState.curV2); stateChanged = true; }
+
+  if (stateChanged) updateColTelemetry();
+  drawColCanvas();
+  labAnimId = requestAnimationFrame(loopCol);
+}
+
+// --- LAB 2: ĐỒ THỊ p–V & CHU TRÌNH CARNOT ---
+let thermoState = { mode: 'carnot', T1: 600, T2: 300, V1: 1, V2: 2.5, gamma: 1.4 };
+
+function initLab2Thermo() {
+  const ws = document.getElementById('lab-workspace');
+  if (!ws) return;
+  ws.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h3 class="font-bold text-base">Đồ thị p–V & Chu trình Carnot (Chương 3 & 4)</h3>
+        <p class="text-xs text-slate-500">Khảo sát 1 mol khí lý tưởng: Công hệ nhận $A = -\\int p\\,dV$, công hệ sinh $A' = -A$.</p>
+      </div>
+      <select onchange="thermoState.mode=this.value; drawThermo()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <option value="carnot" ${thermoState.mode==='carnot'?'selected':''}>Chu trình Carnot hoàn chỉnh</option>
+        <option value="isobaric" ${thermoState.mode==='isobaric'?'selected':''}>Quá trình Đẳng áp (1 → 2)</option>
+        <option value="isochoric" ${thermoState.mode==='isochoric'?'selected':''}>Quá trình Đẳng tích (T₁ → T₂)</option>
+        <option value="isothermal" ${thermoState.mode==='isothermal'?'selected':''}>Quá trình Đẳng nhiệt (T₁)</option>
+        <option value="adiabatic" ${thermoState.mode==='adiabatic'?'selected':''}>Quá trình Đoạn nhiệt (từ T₁)</option>
+      </select>
+    </div>
+
+    <div class="w-full h-72 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 mb-4">
+      <canvas id="canvas-lab2" class="w-full h-full block"></canvas>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4 text-xs">
+      <label class="block">Nhiệt độ $T_1$: <strong id="tv-T1">${thermoState.T1}</strong> K
+        <input type="range" min="400" max="900" step="20" value="${thermoState.T1}" oninput="updateThermo('T1',this.value)" class="w-full mt-1 accent-rose-600" />
+      </label>
+      <label class="block">Nhiệt độ $T_2$: <strong id="tv-T2">${thermoState.T2}</strong> K
+        <input type="range" min="220" max="380" step="10" value="${thermoState.T2}" oninput="updateThermo('T2',this.value)" class="w-full mt-1 accent-sky-600" />
+      </label>
+      <label class="block">Thể tích $V_1$: <strong id="tv-V1">${thermoState.V1}</strong> L
+        <input type="range" min="0.5" max="2" step="0.1" value="${thermoState.V1}" oninput="updateThermo('V1',this.value)" class="w-full mt-1 accent-indigo-600" />
+      </label>
+      <label class="block">Thể tích $V_2$: <strong id="tv-V2">${thermoState.V2}</strong> L
+        <input type="range" min="2.2" max="4.5" step="0.1" value="${thermoState.V2}" oninput="updateThermo('V2',this.value)" class="w-full mt-1 accent-indigo-600" />
+      </label>
+      <label class="block">Hệ số $\\gamma$: <strong id="tv-gamma">${thermoState.gamma}</strong>
+        <select onchange="updateThermo('gamma',this.value)" class="w-full mt-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+          <option value="1.67" ${thermoState.gamma==1.67?'selected':''}>1.67 (Đơn ng.tử, i=3)</option>
+          <option value="1.4" ${thermoState.gamma==1.4?'selected':''}>1.40 (Lưỡng ng.tử, i=5)</option>
+          <option value="1.33" ${thermoState.gamma==1.33?'selected':''}>1.33 (Đa ng.tử, i=6)</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="thermo-telemetry" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+  `;
+  renderMath(ws);
+  drawThermo();
+}
+
+function updateThermo(k, v) {
+  thermoState[k] = parseFloat(v);
+  const el = document.getElementById('tv-' + k);
+  if (el) el.textContent = v;
+  drawThermo();
+}
+
+function drawThermo() {
+  const c = document.getElementById('canvas-lab2');
+  if (!c) return;
+  c.width = c.clientWidth;
+  c.height = c.clientHeight;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const pad = { l: 58, r: 28, t: 26, b: 42 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const dark = isDarkMode();
+  const R = 8.31;
+  const { T1, T2, V1, V2, gamma, mode } = thermoState;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const p1 = (R * T1) / V1;
+  const ratio = Math.pow(T1 / T2, 1 / (gamma - 1));
+  const V3 = V2 * ratio;
+  const V4 = V1 * ratio;
+
+  const maxV = mode === 'carnot' ? Math.max(5, V3 * 1.12) : Math.max(5, V2 * 1.15);
+  const maxP = p1 * 1.15;
+
+  const toX = v => pad.l + (v / maxV) * pw;
+  const toY = p => (H - pad.b) - (p / maxP) * ph;
+
+  ctx.strokeStyle = dark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+  ctx.font = '10px Inter';
+  for (let i = 1; i <= 4; i++) {
+    const gx = pad.l + (pw * i) / 4;
+    const gy = pad.t + (ph * (4 - i)) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, H - pad.b); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(W - pad.r, gy); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(((maxV * i) / 4).toFixed(1), gx, H - pad.b + 14);
+    ctx.textAlign = 'right';
+    ctx.fillText(((maxP * i) / 4 / 1000).toFixed(1) + 'k', pad.l - 6, gy + 3);
+  }
+
+  ctx.strokeStyle = dark ? '#64748b' : '#475569';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b);
+  ctx.stroke();
+  ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+  ctx.font = 'bold 11px Inter';
+  ctx.textAlign = 'left';
+  ctx.fillText('p (J/L)', pad.l + 6, pad.t + 10);
+  ctx.textAlign = 'right';
+  ctx.fillText('V (L)', W - pad.r, H - pad.b + 28);
+
+  let A_sys = 0, A_prime = 0, Q1 = 0, dU = 0, eta = (1 - T2 / T1) * 100;
+  const Cv = R / (gamma - 1);
+  const Cp = Cv + R;
+
+  if (mode === 'carnot') {
+    const pts = [];
+    for (let i = 0; i <= 25; i++) { const v = V1 + ((V2 - V1) * i) / 25; pts.push([v, (R * T1) / v]); }
+    const k23 = ((R * T1) / V2) * Math.pow(V2, gamma);
+    for (let i = 1; i <= 25; i++) { const v = V2 + ((V3 - V2) * i) / 25; pts.push([v, k23 / Math.pow(v, gamma)]); }
+    for (let i = 1; i <= 25; i++) { const v = V3 + ((V4 - V3) * i) / 25; pts.push([v, (R * T2) / v]); }
+    const k41 = ((R * T1) / V1) * Math.pow(V1, gamma);
+    for (let i = 1; i <= 25; i++) { const v = V4 + ((V1 - V4) * i) / 25; pts.push([v, k41 / Math.pow(v, gamma)]); }
+
+    ctx.fillStyle = dark ? 'rgba(2,132,199,0.28)' : 'rgba(2,132,199,0.22)';
+    ctx.beginPath();
+    pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(toX(pt[0]), toY(pt[1])) : ctx.lineTo(toX(pt[0]), toY(pt[1])));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    const nodes = [
+      { v: V1, p: p1, lbl: '1' },
+      { v: V2, p: (R * T1) / V2, lbl: '2' },
+      { v: V3, p: (R * T2) / V3, lbl: '3' },
+      { v: V4, p: (R * T2) / V4, lbl: '4' }
+    ];
+    nodes.forEach(n => {
+      const nx = toX(n.v), ny = toY(n.p);
+      ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444'; ctx.fill();
+      ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+      ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(n.lbl, nx + 8, ny - 6);
+    });
+
+    Q1 = R * T1 * Math.log(V2 / V1);
+    A_prime = Q1 * (1 - T2 / T1);
+    A_sys = -A_prime;
+    dU = 0;
+  } else {
+    const pts = [];
+    if (mode === 'isobaric') {
+      pts.push([V1, p1], [V2, p1]);
+      const T_end = T1 * (V2 / V1);
+      A_prime = p1 * (V2 - V1);
+      A_sys = -A_prime;
+      dU = Cv * (T_end - T1);
+      Q1 = Cp * (T_end - T1);
+    } else if (mode === 'isochoric') {
+      const p2 = (R * T2) / V1;
+      pts.push([V1, p1], [V1, p2]);
+      A_prime = 0; A_sys = 0;
+      dU = Cv * (T2 - T1);
+      Q1 = dU;
+    } else if (mode === 'isothermal') {
+      for (let i = 0; i <= 40; i++) { const v = V1 + ((V2 - V1) * i) / 40; pts.push([v, (R * T1) / v]); }
+      A_prime = R * T1 * Math.log(V2 / V1);
+      A_sys = -A_prime;
+      dU = 0;
+      Q1 = A_prime;
+    } else if (mode === 'adiabatic') {
+      const k = p1 * Math.pow(V1, gamma);
+      for (let i = 0; i <= 40; i++) { const v = V1 + ((V2 - V1) * i) / 40; pts.push([v, k / Math.pow(v, gamma)]); }
+      const p2 = k / Math.pow(V2, gamma);
+      A_prime = (p1 * V1 - p2 * V2) / (gamma - 1);
+      A_sys = -A_prime;
+      dU = A_sys;
+      Q1 = 0;
+    }
+    if (mode !== 'isochoric') {
+      ctx.fillStyle = dark ? 'rgba(249,115,22,0.28)' : 'rgba(249,115,22,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(toX(pts[0][0]), H - pad.b);
+      pts.forEach(pt => ctx.lineTo(toX(pt[0]), toY(pt[1])));
+      ctx.lineTo(toX(pts[pts.length - 1][0]), H - pad.b);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(toX(pt[0]), toY(pt[1])) : ctx.lineTo(toX(pt[0]), toY(pt[1])));
+    ctx.stroke();
+  }
+
+  document.getElementById('thermo-telemetry').innerHTML = `
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">${mode==='carnot'?'Hiệu suất Carnot η:':'Biến thiên nội năng ΔU:'}<br><strong class="text-sm text-emerald-600 dark:text-emerald-400">${mode==='carnot'?eta.toFixed(1)+'%':dU.toFixed(0)+' J'}</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Công hệ nhận A:<br><strong class="text-sm text-indigo-600 dark:text-indigo-400">${A_sys.toFixed(0)} J</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Công hệ sinh A' = −A:<br><strong class="text-sm text-sky-600 dark:text-sky-400">${A_prime.toFixed(0)} J</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Nhiệt lượng Q:<br><strong class="text-sm text-rose-600 dark:text-rose-400">${Q1.toFixed(0)} J</strong></div>
+  `;
+}
+
+// --- LAB 3: TRƯỜNG TĨNH ĐIỆN & MẠCH ĐIỆN NGUỒN ---
+let charges = [{ x: 0.35, y: 0.5, q: 1 }, { x: 0.65, y: 0.5, q: -1 }];
+let probePt = { x: 0.5, y: 0.3 };
+let dragTarget = null;
+let addChargeSign = 1;
+let circuitState = { E: 12, r: 2, R: 2, phase: 0 };
+
+function setLab3Mode(mode) {
+  stopLabAnimations();
+  lab3Mode = mode;
+  initLab3ElectroCircuit();
+}
+
+function initLab3ElectroCircuit() {
+  const ws = document.getElementById('lab-workspace');
+  if (!ws) return;
+  ws.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h3 class="font-bold text-base">Phòng thí nghiệm Điện học (Chương 5 & 6)</h3>
+        <p class="text-xs text-slate-500">Chuyển đổi giữa bản đồ điện trường tĩnh và mạch điện nguồn không đổi.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setLab3Mode('electro')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${lab3Mode==='electro'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">A. Trường tĩnh điện</button>
+        <button onclick="setLab3Mode('circuit')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${lab3Mode==='circuit'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">B. Mạch điện nguồn</button>
+      </div>
+    </div>
+    <div id="lab3-body"></div>
+  `;
+  if (lab3Mode === 'electro') renderLab3Electro();
+  else renderLab3Circuit();
+}
+
+function renderLab3Electro() {
+  document.getElementById('lab3-body').innerHTML = `
+    <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+      <button onclick="addChargeSign=1; showToast('Click lên khung để đặt điện tích +1 μC')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">+ Đặt (+1 μC)</button>
+      <button onclick="addChargeSign=-1; showToast('Click lên khung để đặt điện tích -1 μC')" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 font-semibold">− Đặt (-1 μC)</button>
+      <button onclick="charges=[{x:0.35,y:0.5,q:1},{x:0.65,y:0.5,q:-1}]; probePt={x:0.5,y:0.3}; drawElectro()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Lưỡng cực điện</button>
+      <button onclick="charges=[]; drawElectro()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Xóa điện tích</button>
+      <span class="text-slate-500 ml-auto">Kéo thả điện tích hoặc điểm đo M (màu vàng)</span>
+    </div>
+    <div class="w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 mb-3">
+      <canvas id="canvas-electro" class="w-full h-full block cursor-crosshair"></canvas>
+    </div>
+    <div id="electro-telemetry" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs"></div>
+  `;
+  const c = document.getElementById('canvas-electro');
+  c.width = c.clientWidth; c.height = c.clientHeight;
+
+  const getPos = e => {
+    const rect = c.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
+  };
+
+  c.addEventListener('pointerdown', e => {
+    const p = getPos(e);
+    if (Math.hypot((probePt.x - p.x) * c.width, (probePt.y - p.y) * c.height) < 18) {
+      dragTarget = { type: 'probe' };
+      c.setPointerCapture(e.pointerId);
+      return;
+    }
+    const cIdx = charges.findIndex(ch => Math.hypot((ch.x - p.x) * c.width, (ch.y - p.y) * c.height) < 22);
+    if (cIdx !== -1) {
+      dragTarget = { type: 'charge', idx: cIdx };
+      c.setPointerCapture(e.pointerId);
+    } else {
+      charges.push({ x: p.x, y: p.y, q: addChargeSign });
+      drawElectro();
+    }
+  });
+
+  c.addEventListener('pointermove', e => {
+    if (!dragTarget) return;
+    const p = getPos(e);
+    const nx = Math.max(0.05, Math.min(0.95, p.x));
+    const ny = Math.max(0.05, Math.min(0.95, p.y));
+    if (dragTarget.type === 'probe') {
+      probePt.x = nx; probePt.y = ny;
+    } else if (charges[dragTarget.idx]) {
+      charges[dragTarget.idx].x = nx;
+      charges[dragTarget.idx].y = ny;
+    }
+    drawElectro();
+  });
+
+  const endDrag = e => {
+    if (dragTarget) {
+      try { c.releasePointerCapture(e.pointerId); } catch {}
+      dragTarget = null;
+    }
+  };
+  c.addEventListener('pointerup', endDrag);
+  c.addEventListener('pointercancel', endDrag);
+
+  drawElectro();
+}
+
+function drawElectro() {
+  const c = document.getElementById('canvas-electro');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const dark = isDarkMode();
+  ctx.clearRect(0, 0, W, H);
+
+  const step = 28;
+  for (let x = step / 2; x < W; x += step) {
+    for (let y = step / 2; y < H; y += step) {
+      let ex = 0, ey = 0;
+      for (const ch of charges) {
+        const dx = x - ch.x * W, dy = y - ch.y * H;
+        const r2 = dx * dx + dy * dy + 250;
+        const r = Math.sqrt(r2);
+        const mag = (ch.q * 6000) / r2;
+        ex += mag * (dx / r);
+        ey += mag * (dy / r);
+      }
+      const emag = Math.hypot(ex, ey);
+      if (emag > 0.02) {
+        const len = Math.min(18, Math.log1p(emag * 8) * 6);
+        const ux = ex / emag, uy = ey / emag;
+        const alpha = Math.min(0.85, 0.25 + emag * 0.4);
+        ctx.strokeStyle = dark ? `rgba(56,189,248,${alpha})` : `rgba(2,132,199,${alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x - (ux * len) / 2, y - (uy * len) / 2);
+        ctx.lineTo(x + (ux * len) / 2, y + (uy * len) / 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + (ux * len) / 2, y + (uy * len) / 2, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+      }
+    }
+  }
+
+  for (const ch of charges) {
+    const cx = ch.x * W, cy = ch.y * H;
+    ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = ch.q > 0 ? '#ef4444' : '#0284c7';
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ch.q > 0 ? '+' : '−', cx, cy + 1);
+  }
+
+  const px = probePt.x * W, py = probePt.y * H;
+  let Ex_real = 0, Ey_real = 0, V_real = 0;
+  const k = 9e9;
+  for (const ch of charges) {
+    const dx_m = (px - ch.x * W) / 100;
+    const dy_m = (py - ch.y * H) / 100;
+    const r_m = Math.max(0.15, Math.hypot(dx_m, dy_m));
+    const q_C = ch.q * 1e-6;
+    const E_i = (k * q_C) / (r_m * r_m);
+    Ex_real += E_i * (dx_m / r_m);
+    Ey_real += E_i * (dy_m / r_m);
+    V_real += (k * q_C) / r_m;
+  }
+  const E_mag = Math.hypot(Ex_real, Ey_real);
+
+  if (E_mag > 1) {
+    const vLen = Math.min(48, Math.log10(E_mag) * 10);
+    const ux = Ex_real / E_mag, uy = Ey_real / E_mag;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + ux * vLen, py + uy * vLen); ctx.stroke();
+    ctx.beginPath(); ctx.arc(px + ux * vLen, py + uy * vLen, 3, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#f59e0b'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = dark ? '#fef08a' : '#92400e';
+  ctx.font = 'bold 11px Inter'; ctx.fillText('M', px, py - 12);
+
+  const tel = document.getElementById('electro-telemetry');
+  if (tel) {
+    tel.innerHTML = `
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Số điện tích điểm:<br><strong class="text-sm">${charges.length} điện tích (±1 μC)</strong></div>
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Cường độ điện trường tại M:<br><strong class="text-sm text-amber-600 dark:text-amber-400">E = ${(E_mag / 1000).toFixed(2)} kV/m</strong></div>
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Điện thế tổng hợp tại M:<br><strong class="text-sm text-sky-600 dark:text-sky-400">V = ${(V_real / 1000).toFixed(2)} kV</strong></div>
+    `;
+  }
+}
+
+function renderLab3Circuit() {
+  const body = document.getElementById('lab3-body');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div class="h-60 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+        <canvas id="canvas-circuit" class="w-full h-full block"></canvas>
+      </div>
+      <div class="h-60 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+        <canvas id="canvas-pgraph" class="w-full h-full block"></canvas>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-4 mb-4 text-xs">
+      <label class="block">Suất điện động $\\mathcal{E}$: <strong id="cv-E">${circuitState.E}</strong> V
+        <input type="range" min="3" max="24" step="1" value="${circuitState.E}" oninput="updateCircuit('E',this.value)" class="w-full mt-1 accent-sky-600" />
+      </label>
+      <label class="block">Điện trở trong $r$: <strong id="cv-r">${circuitState.r}</strong> $\\Omega$
+        <input type="range" min="0.5" max="6" step="0.5" value="${circuitState.r}" oninput="updateCircuit('r',this.value)" class="w-full mt-1 accent-rose-600" />
+      </label>
+      <label class="block">Biến trở ngoài $R$: <strong id="cv-R">${circuitState.R}</strong> $\\Omega$
+        <input type="range" min="0.5" max="12" step="0.5" value="${circuitState.R}" oninput="updateCircuit('R',this.value)" class="w-full mt-1 accent-emerald-600" />
+      </label>
+    </div>
+    <div id="circuit-telemetry" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+  `;
+  renderMath(body);
+  updateCircuitTelemetry();
+  drawPGraph();
+  loopCircuit();
+}
+
+function updateCircuit(k, v) {
+  circuitState[k] = parseFloat(v);
+  const el = document.getElementById('cv-' + k);
+  if (el) el.textContent = v;
+  updateCircuitTelemetry();
+  drawPGraph();
+}
+
+function updateCircuitTelemetry() {
+  const { E, r, R } = circuitState;
+  const I = E / (R + r);
+  const U = I * R;
+  const P = I * I * R;
+  const H = (R / (R + r)) * 100;
+  const isMax = Math.abs(R - r) < 0.01;
+  const el = document.getElementById('circuit-telemetry');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Dòng điện I:<br><strong class="text-sm text-sky-600 dark:text-sky-400">${I.toFixed(2)} A</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Hiệu điện thế U:<br><strong class="text-sm">${U.toFixed(2)} V</strong></div>
+    <div class="p-3 rounded-xl ${isMax?'bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-400':'bg-slate-50 dark:bg-slate-800'}">Công suất ngoài P:<br><strong class="text-sm text-emerald-600 dark:text-emerald-400">${P.toFixed(2)} W ${isMax?'(Pmax!)':''}</strong></div>
+    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">Hiệu suất nguồn H:<br><strong class="text-sm">${H.toFixed(1)}% ${isMax?'(50%)':''}</strong></div>
+  `;
+}
+
+function drawPGraph() {
+  const c = document.getElementById('canvas-pgraph');
+  if (!c) return;
+  c.width = c.clientWidth; c.height = c.clientHeight;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const pad = { l: 42, r: 36, t: 22, b: 32 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const dark = isDarkMode();
+  const { E, r, R } = circuitState;
+  const Pmax = (E * E) / (4 * r);
+  const maxR = 12;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = dark ? '#64748b' : '#475569';
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+  ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+  ctx.font = 'bold 11px Inter';
+  ctx.fillText('P (W)', 8, pad.t + 6);
+  ctx.fillText('R (Ω)', W - 40, H - 8);
+
+  const toX = rv => pad.l + (rv / maxR) * pw;
+  const toY = pv => (H - pad.b) - (pv / (Pmax * 1.15)) * ph;
+  const toYH = hv => (H - pad.b) - hv * ph;
+
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const rv = (maxR * i) / 100;
+    const hv = rv / (rv + r);
+    if (i === 0) ctx.moveTo(toX(rv), toYH(hv)); else ctx.lineTo(toX(rv), toYH(hv));
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#8b5cf6'; ctx.fillText('H(%)', W - 32, pad.t + 6);
+
+  ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const rv = (maxR * i) / 100;
+    const pv = (E * E * rv) / Math.pow(rv + r, 2);
+    if (i === 0) ctx.moveTo(toX(rv), toY(pv)); else ctx.lineTo(toX(rv), toY(pv));
+  }
+  ctx.stroke();
+
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(toX(r), H - pad.b); ctx.lineTo(toX(r), toY(Pmax)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText(`Pmax (R=r)`, toX(r) + 4, toY(Pmax) - 4);
+
+  const curP = (E * E * R) / Math.pow(R + r, 2);
+  ctx.beginPath(); ctx.arc(toX(R), toY(curP), 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#0284c7'; ctx.fill();
+}
+
+function loopCircuit() {
+  const c = document.getElementById('canvas-circuit');
+  if (!c || studyProgress.activeTab !== 'labs' || activeLab !== 3 || lab3Mode !== 'circuit') return;
+  c.width = c.clientWidth; c.height = c.clientHeight;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const dark = isDarkMode();
+  const { E, r, R } = circuitState;
+  const I = E / (R + r);
+  circuitState.phase = (circuitState.phase + I * 0.4) % 24;
+
+  ctx.clearRect(0, 0, W, H);
+  const x1 = W * 0.2, x2 = W * 0.8, y1 = H * 0.25, y2 = H * 0.75;
+  ctx.strokeStyle = dark ? '#94a3b8' : '#334155';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+  ctx.fillStyle = '#0284c7';
+  for (let x = x1 + circuitState.phase; x < x2; x += 24) {
+    ctx.beginPath(); ctx.arc(x, y1, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x2 - (x - x1), y2, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect((x1 + x2) / 2 - 36, y1 - 12, 72, 24);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+  ctx.fillText(`R = ${R} Ω`, (x1 + x2) / 2, y1 + 4);
+
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect((x1 + x2) / 2 - 48, y2 - 14, 96, 28);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(`E=${E}V, r=${r}Ω`, (x1 + x2) / 2, y2 + 4);
+
+  labAnimId = requestAnimationFrame(loopCircuit);
+}
+
+// ============================================================================
+// 10. NẠP JSON, XUẤT FILE .JS & RESET MÔN TẠM
 // ============================================================================
 function openJsonModal() {
   document.getElementById('json-error').classList.add('hidden');
@@ -1201,15 +2178,12 @@ function importJsonSubject(andExportJS) {
   saveTempSubjects(tempList);
 
   rebuildSubjectsList();
-  appState.activeSubjectId = cleanObj.id;
-  appState.activeTab = 'formulas';
+  studyProgress.activeSubjectId = cleanObj.id;
+  studyProgress.activeTab = 'formulas';
+  saveStudyProgress();
+
   appState.formulaSearch = '';
-  appState.fcIndex = 0;
   appState.fcFlipped = false;
-  appState.quizActiveIndices = null;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
 
   closeJsonModal();
   renderWorkspace();
@@ -1266,22 +2240,17 @@ function deleteTempSubject(id) {
 }
 
 function resetTempData() {
-  if (!confirm('Xóa toàn bộ môn học nạp tạm trong localStorage và tải lại dữ liệu chuẩn từ các file .js trên GitHub?')) return;
+  if (!confirm('Xóa các môn nạp tạm (JSON) để tải lại dữ liệu chuẩn từ file .js trên GitHub?\n(Ghi chú và tiến độ học tập của bạn vẫn được giữ nguyên!)')) return;
   localStorage.removeItem(TEMP_SUBJECTS_KEY);
   appState.formulaSearch = '';
-  appState.fcIndex = 0;
   appState.fcFlipped = false;
-  appState.quizActiveIndices = null;
-  appState.quizAnswers = {};
-  appState.quizSubmitted = false;
-  appState.quizShowWrongOnly = false;
   rebuildSubjectsList();
   renderWorkspace();
-  showToast('Đã làm mới dữ liệu về đúng bản gốc trên GitHub!');
+  showToast('Đã làm mới danh sách môn từ GitHub!');
 }
 
 // ============================================================================
-// 10. PHÍM TẮT & KHỞI CHẠY
+// 11. PHÍM TẮT, CO GIÃN CANVAS & KHỞI CHẠY
 // ============================================================================
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -1291,7 +2260,7 @@ document.addEventListener('keydown', e => {
   }
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-  if (appState.activeTab === 'flashcards') {
+  if (studyProgress.activeTab === 'flashcards') {
     if (e.code === 'Space') {
       e.preventDefault();
       flipCard();
@@ -1303,9 +2272,21 @@ document.addEventListener('keydown', e => {
   }
 });
 
+window.addEventListener('resize', () => {
+  if (studyProgress.activeTab === 'labs') {
+    if (activeLab === 1) resetCol();
+    else if (activeLab === 2) drawThermo();
+    else if (activeLab === 3 && lab3Mode === 'electro') {
+      const c = document.getElementById('canvas-electro');
+      if (c) { c.width = c.clientWidth; c.height = c.clientHeight; drawElectro(); }
+    } else if (activeLab === 3 && lab3Mode === 'circuit') drawPGraph();
+  }
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   loadPersonalData();
+  loadStudyProgress();
   rebuildSubjectsList();
   renderWorkspace();
 });
